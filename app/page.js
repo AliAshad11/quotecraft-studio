@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import QuoteEditor from "@/components/QuoteEditor";
 import QuotePreview from "@/components/QuotePreview";
@@ -8,6 +8,7 @@ import SavedQuotes from "@/components/SavedQuotes";
 import {
   buildQuoteSummary,
   formatMoney,
+  nextQuoteNumber,
   quoteTotals,
   validateQuote,
 } from "@/lib/calculations";
@@ -19,6 +20,7 @@ import {
 
 const STORAGE_KEY = "quotecraft-studio-quotes-v1";
 const INITIALIZED_KEY = "quotecraft-studio-initialized-v1";
+const BUSINESS_KEY = "quotecraft-studio-business-v1";
 
 function makeId(prefix) {
   if (typeof crypto !== "undefined" && crypto.randomUUID) {
@@ -30,30 +32,72 @@ function makeId(prefix) {
 function datePlusDays(days) {
   const date = new Date();
   date.setDate(date.getDate() + days);
-  return date.toISOString().slice(0, 10);
+  const pad = (value) => String(value).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
 function cloneQuote(quote) {
   return JSON.parse(JSON.stringify(quote));
 }
 
+/** Fill in fields added in v2 so quotes saved by v1 keep working. */
+function normalizeQuote(saved, index = 0) {
+  if (!saved || typeof saved !== "object") return saved;
+  return {
+    quoteNumber: "",
+    status: "Draft",
+    businessName: "",
+    businessEmail: "",
+    businessPhone: "",
+    issueDate: "",
+    advancePercent: 0,
+    ...saved,
+    items: Array.isArray(saved.items) ? saved.items : [],
+    _index: index,
+  };
+}
+
 export default function HomePage() {
   const [quote, setQuote] = useState(createSampleQuote);
   const [savedQuotes, setSavedQuotes] = useState([]);
   const [search, setSearch] = useState("");
-  const [errors, setErrors] = useState({});
-  const [status, setStatus] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+  const [sortBy, setSortBy] = useState("newest");
+  const [touched, setTouched] = useState({});
+  const [submitAttempted, setSubmitAttempted] = useState(false);
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
 
   const totals = useMemo(
-    () => quoteTotals(quote.items, quote.discountPercent, quote.taxPercent),
-    [quote.items, quote.discountPercent, quote.taxPercent],
+    () =>
+      quoteTotals(
+        quote.items,
+        quote.discountPercent,
+        quote.taxPercent,
+        quote.advancePercent,
+      ),
+    [quote.items, quote.discountPercent, quote.taxPercent, quote.advancePercent],
   );
+
+  // Inline validation: every error is computed live, but only shown once
+  // the field has been touched (or a save/copy/print was attempted).
+  const allErrors = useMemo(() => validateQuote(quote), [quote]);
+  const visibleErrors = useMemo(() => {
+    if (submitAttempted) return allErrors;
+    return Object.fromEntries(
+      Object.entries(allErrors).filter(([key]) => touched[key]),
+    );
+  }, [allErrors, touched, submitAttempted]);
 
   const stats = useMemo(() => {
     const amounts = savedQuotes.map(
       (saved) =>
-        quoteTotals(saved.items, saved.discountPercent, saved.taxPercent)
-          .total,
+        quoteTotals(
+          saved.items,
+          saved.discountPercent,
+          saved.taxPercent,
+          saved.advancePercent,
+        ).total,
     );
     const totalValue = amounts.reduce((sum, amount) => sum + amount, 0);
     const currencies = [...new Set(savedQuotes.map((saved) => saved.currency))];
@@ -76,30 +120,71 @@ export default function HomePage() {
 
   const visibleQuotes = useMemo(() => {
     const term = search.trim().toLowerCase();
-    if (!term) return savedQuotes;
-    return savedQuotes.filter(
-      (saved) =>
+    const filtered = savedQuotes.filter((saved) => {
+      const matchesStatus =
+        statusFilter === "All" || (saved.status ?? "Draft") === statusFilter;
+      const matchesSearch =
+        !term ||
         saved.clientName.toLowerCase().includes(term) ||
-        saved.projectTitle.toLowerCase().includes(term),
-    );
-  }, [savedQuotes, search]);
+        saved.projectTitle.toLowerCase().includes(term) ||
+        String(saved.quoteNumber ?? "").toLowerCase().includes(term);
+      return matchesStatus && matchesSearch;
+    });
+    const valueOf = (saved) =>
+      quoteTotals(
+        saved.items,
+        saved.discountPercent,
+        saved.taxPercent,
+        saved.advancePercent,
+      ).total;
+    const sorted = [...filtered];
+    if (sortBy === "oldest") {
+      sorted.sort((a, b) => (a.updatedAt ?? 0) - (b.updatedAt ?? 0));
+    } else if (sortBy === "highest") {
+      sorted.sort((a, b) => valueOf(b) - valueOf(a));
+    } else if (sortBy === "lowest") {
+      sorted.sort((a, b) => valueOf(a) - valueOf(b));
+    } else {
+      sorted.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+    }
+    return sorted;
+  }, [savedQuotes, search, statusFilter, sortBy]);
+
+  function showToast(type, message) {
+    setToast({ type, message, id: Date.now() });
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 5000);
+  }
 
   // Load saved quotes once. On the very first visit, seed two sample quotes
-  // so the stats and saved list are useful straight away.
+  // so the stats and saved list are useful straight away. The business
+  // details are remembered separately for new quotes.
   useEffect(() => {
-    setQuote((current) =>
-      current.validUntil
-        ? current
-        : { ...current, validUntil: datePlusDays(14) },
-    );
+    setQuote((current) => ({
+      ...current,
+      issueDate: current.issueDate || datePlusDays(0),
+      validUntil: current.validUntil || datePlusDays(14),
+    }));
 
     try {
+      const business = JSON.parse(
+        window.localStorage.getItem(BUSINESS_KEY) ?? "null",
+      );
+      if (business && typeof business === "object") {
+        setQuote((current) =>
+          current.id === "sample-bright-dental"
+            ? current
+            : { ...current, ...business },
+        );
+      }
+
       if (!window.localStorage.getItem(INITIALIZED_KEY)) {
         const seeded = [createSampleQuote(), createSecondSampleQuote()].map(
-          (sample) => ({
+          (sample, index) => ({
             ...sample,
+            issueDate: datePlusDays(0),
             validUntil: datePlusDays(14),
-            updatedAt: Date.now(),
+            updatedAt: Date.now() - index * 1000,
           }),
         );
         window.localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
@@ -110,30 +195,58 @@ export default function HomePage() {
       const stored = JSON.parse(
         window.localStorage.getItem(STORAGE_KEY) ?? "[]",
       );
-      if (Array.isArray(stored)) setSavedQuotes(stored);
+      if (Array.isArray(stored)) {
+        setSavedQuotes(stored.map((saved, index) => normalizeQuote(saved, index)));
+      }
     } catch {
-      setStatus(
+      showToast(
+        "error",
         "Saved quotes could not be loaded from this browser, but you can still build and print a quote.",
       );
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function persist(nextSavedQuotes) {
     setSavedQuotes(nextSavedQuotes);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(nextSavedQuotes));
+      const toStore = nextSavedQuotes.map(({ _index, ...saved }) => saved);
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(toStore));
       window.localStorage.setItem(INITIALIZED_KEY, "1");
     } catch {
-      setStatus(
+      showToast(
+        "error",
         "This browser blocked local storage, so the quote was kept for this session only.",
       );
     }
   }
 
+  function rememberBusiness(nextQuote) {
+    try {
+      window.localStorage.setItem(
+        BUSINESS_KEY,
+        JSON.stringify({
+          businessName: nextQuote.businessName ?? "",
+          businessEmail: nextQuote.businessEmail ?? "",
+          businessPhone: nextQuote.businessPhone ?? "",
+        }),
+      );
+    } catch {
+      // Remembering business details is best-effort only.
+    }
+  }
+
+  function resetValidation() {
+    setTouched({});
+    setSubmitAttempted(false);
+  }
+
   function handleFieldChange(field, value) {
-    setQuote((current) => ({ ...current, [field]: value }));
-    setErrors((current) => ({ ...current, [field]: undefined }));
-    setStatus("");
+    setQuote((current) => {
+      const next = { ...current, [field]: value };
+      if (field.startsWith("business")) rememberBusiness(next);
+      return next;
+    });
   }
 
   function handleItemChange(itemId, field, value) {
@@ -143,7 +256,10 @@ export default function HomePage() {
         item.id === itemId ? { ...item, [field]: value } : item,
       ),
     }));
-    setStatus("");
+  }
+
+  function handleBlurField(key) {
+    setTouched((current) => ({ ...current, [key]: true }));
   }
 
   function handleAddItem() {
@@ -170,10 +286,9 @@ export default function HomePage() {
   }
 
   function validateOrReport() {
-    const nextErrors = validateQuote(quote);
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) {
-      setStatus("Please fix the highlighted fields first.");
+    setSubmitAttempted(true);
+    if (Object.keys(allErrors).length > 0) {
+      showToast("error", "Please fix the highlighted fields first.");
       return false;
     }
     return true;
@@ -182,37 +297,60 @@ export default function HomePage() {
   function handleSave() {
     if (!validateOrReport()) return;
     const toSave = { ...cloneQuote(quote), updatedAt: Date.now() };
+    delete toSave._index;
+    if (!toSave.quoteNumber) {
+      toSave.quoteNumber = nextQuoteNumber(savedQuotes);
+      setQuote((current) => ({ ...current, quoteNumber: toSave.quoteNumber }));
+    }
     const exists = savedQuotes.some((saved) => saved.id === toSave.id);
     persist(
       exists
         ? savedQuotes.map((saved) => (saved.id === toSave.id ? toSave : saved))
         : [toSave, ...savedQuotes],
     );
-    setStatus(
+    showToast(
+      "success",
       exists
-        ? `Quote for ${toSave.clientName} updated.`
-        : `Quote for ${toSave.clientName} saved.`,
+        ? `Quote ${toSave.quoteNumber} for ${toSave.clientName} updated.`
+        : `Quote ${toSave.quoteNumber} for ${toSave.clientName} saved.`,
     );
   }
 
   function handleNewQuote() {
-    const blank = createBlankQuote(makeId("quote"));
+    const business = {
+      businessName: quote.businessName,
+      businessEmail: quote.businessEmail,
+      businessPhone: quote.businessPhone,
+    };
+    const blank = createBlankQuote(
+      makeId("quote"),
+      business,
+      nextQuoteNumber(savedQuotes),
+    );
+    blank.issueDate = datePlusDays(0);
     blank.validUntil = datePlusDays(14);
     setQuote(blank);
-    setErrors({});
-    setStatus("New blank quote started.");
+    resetValidation();
+    showToast("success", `New quote ${blank.quoteNumber} started.`);
   }
 
   function handleLoad(saved) {
-    setQuote(cloneQuote(saved));
-    setErrors({});
-    setStatus(`Loaded quote for ${saved.clientName}.`);
+    const loaded = normalizeQuote(cloneQuote(saved));
+    delete loaded._index;
+    setQuote(loaded);
+    rememberBusiness(loaded);
+    resetValidation();
+    showToast("success", `Loaded quote for ${saved.clientName}.`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
   function handleDuplicate(saved) {
-    const copy = cloneQuote(saved);
+    const copy = normalizeQuote(cloneQuote(saved));
+    delete copy._index;
     copy.id = makeId("quote");
+    copy.quoteNumber = nextQuoteNumber(savedQuotes);
+    copy.status = "Draft";
+    copy.issueDate = datePlusDays(0);
     copy.projectTitle = copy.projectTitle
       ? `${copy.projectTitle} (copy)`
       : "Copied quote";
@@ -220,8 +358,11 @@ export default function HomePage() {
     copy.updatedAt = Date.now();
     persist([copy, ...savedQuotes]);
     setQuote(cloneQuote(copy));
-    setErrors({});
-    setStatus(`Duplicated quote for ${copy.clientName} — edit and save it.`);
+    resetValidation();
+    showToast(
+      "success",
+      `Duplicated as ${copy.quoteNumber} for ${copy.clientName} — edit and save it.`,
+    );
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -234,7 +375,7 @@ export default function HomePage() {
       return;
     }
     persist(savedQuotes.filter((item) => item.id !== saved.id));
-    setStatus(`Deleted quote for ${saved.clientName || "client"}.`);
+    showToast("success", `Deleted quote for ${saved.clientName || "client"}.`);
   }
 
   async function handleCopy() {
@@ -242,7 +383,7 @@ export default function HomePage() {
     const summary = buildQuoteSummary(quote);
     try {
       await navigator.clipboard.writeText(summary);
-      setStatus("Quote summary copied to your clipboard.");
+      showToast("success", "Quote summary copied to your clipboard.");
     } catch {
       const textarea = document.createElement("textarea");
       textarea.value = summary;
@@ -252,7 +393,8 @@ export default function HomePage() {
       textarea.select();
       const copied = document.execCommand("copy");
       document.body.removeChild(textarea);
-      setStatus(
+      showToast(
+        copied ? "success" : "error",
         copied
           ? "Quote summary copied to your clipboard."
           : "Copy failed in this browser — use Print / PDF instead.",
@@ -300,21 +442,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      {status ? (
-        <p className="status" role="status" aria-live="polite">
-          {status}
-        </p>
-      ) : null}
-
       <main className="layout">
         <QuoteEditor
           quote={quote}
-          errors={errors}
+          errors={visibleErrors}
           onFieldChange={handleFieldChange}
           onItemChange={handleItemChange}
           onAddItem={handleAddItem}
           onRemoveItem={handleRemoveItem}
           onNewQuote={handleNewQuote}
+          onBlurField={handleBlurField}
         />
         <QuotePreview
           quote={quote}
@@ -329,8 +466,12 @@ export default function HomePage() {
         quotes={visibleQuotes}
         totalCount={savedQuotes.length}
         search={search}
+        statusFilter={statusFilter}
+        sortBy={sortBy}
         activeId={quote.id}
         onSearchChange={setSearch}
+        onStatusFilterChange={setStatusFilter}
+        onSortChange={setSortBy}
         onLoad={handleLoad}
         onDuplicate={handleDuplicate}
         onDelete={handleDelete}
@@ -341,6 +482,28 @@ export default function HomePage() {
           Your quotes stay in your browser — nothing is uploaded anywhere.
         </p>
       </footer>
+
+      {toast ? (
+        <div
+          key={toast.id}
+          className={`toast toast-${toast.type}`}
+          role={toast.type === "error" ? "alert" : "status"}
+          aria-live={toast.type === "error" ? "assertive" : "polite"}
+        >
+          <span className="toast-icon" aria-hidden="true">
+            {toast.type === "error" ? "!" : "✓"}
+          </span>
+          <p>{toast.message}</p>
+          <button
+            type="button"
+            className="toast-close"
+            aria-label="Dismiss message"
+            onClick={() => setToast(null)}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
     </div>
   );
 }

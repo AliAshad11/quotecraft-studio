@@ -1,31 +1,71 @@
-import { formatMoney, quoteTotals } from "@/lib/calculations";
+import {
+  formatDate,
+  formatMoney,
+  QUOTE_STATUSES,
+  quoteTotals,
+} from "@/lib/calculations";
+import { statusClass } from "@/components/QuotePreview";
 
 export default function SavedQuotes({
   quotes,
   totalCount,
   search,
+  statusFilter,
+  sortBy,
   activeId,
   onSearchChange,
+  onStatusFilterChange,
+  onSortChange,
   onLoad,
   onDuplicate,
   onDelete,
 }) {
   return (
     <section className="panel saved-panel" aria-labelledby="saved-heading">
-      <div className="panel-head">
+      <div className="panel-head saved-head">
         <div>
           <h2 id="saved-heading">Saved quotes</h2>
           <p>Stored only in this browser, on this device.</p>
         </div>
-        <div className="field search-field">
-          <label htmlFor="saved-search">Search saved quotes</label>
-          <input
-            id="saved-search"
-            type="search"
-            placeholder="Search by client or project…"
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-          />
+        <div className="saved-controls">
+          <div className="field search-field">
+            <label htmlFor="saved-search">Search saved quotes</label>
+            <input
+              id="saved-search"
+              type="search"
+              placeholder="Search by client, project or number…"
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="saved-status-filter">Status</label>
+            <select
+              id="saved-status-filter"
+              value={statusFilter}
+              onChange={(event) => onStatusFilterChange(event.target.value)}
+            >
+              <option value="All">All statuses</option>
+              {QUOTE_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="field">
+            <label htmlFor="saved-sort">Sort by</label>
+            <select
+              id="saved-sort"
+              value={sortBy}
+              onChange={(event) => onSortChange(event.target.value)}
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="highest">Highest value</option>
+              <option value="lowest">Lowest value</option>
+            </select>
+          </div>
         </div>
       </div>
 
@@ -36,8 +76,8 @@ export default function SavedQuotes({
         </p>
       ) : quotes.length === 0 ? (
         <p className="empty-state">
-          No saved quotes match “{search}”. Try a different client or project
-          name.
+          No saved quotes match your search and filters. Try a different
+          client, project, number or status.
         </p>
       ) : (
         <ul className="saved-list">
@@ -46,6 +86,7 @@ export default function SavedQuotes({
               saved.items,
               saved.discountPercent,
               saved.taxPercent,
+              saved.advancePercent,
             );
             const isActive = saved.id === activeId;
             return (
@@ -56,16 +97,26 @@ export default function SavedQuotes({
                 <div className="saved-main">
                   <h3>
                     {saved.clientName || "Untitled client"}
+                    <span className={statusClass(saved.status)}>
+                      {saved.status ?? "Draft"}
+                    </span>
                     {isActive ? <span className="active-badge">Editing</span> : null}
                   </h3>
                   <p className="saved-project">
                     {saved.projectTitle || "No project title"}
                   </p>
                   <p className="saved-meta">
-                    {saved.validUntil ? `Valid until ${saved.validUntil}` : "No expiry date"}
-                    {saved.updatedAt
-                      ? ` · Saved ${new Date(saved.updatedAt).toLocaleDateString()}`
-                      : ""}
+                    {[
+                      saved.quoteNumber || null,
+                      saved.validUntil
+                        ? `Valid until ${formatDate(saved.validUntil)}`
+                        : "No expiry date",
+                      saved.updatedAt
+                        ? `Saved ${formatDate(saved.updatedAt)}`
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
                 </div>
                 <p className="saved-total">

@@ -1,4 +1,18 @@
-import { formatMoney, lineAmount, SUPPORTED_CURRENCIES } from "@/lib/calculations";
+import {
+  formatMoney,
+  lineAmount,
+  QUOTE_STATUSES,
+  SUPPORTED_CURRENCIES,
+} from "@/lib/calculations";
+
+function FieldError({ id, message }) {
+  if (!message) return null;
+  return (
+    <p className="error-text" id={id} role="alert">
+      {message}
+    </p>
+  );
+}
 
 export default function QuoteEditor({
   quote,
@@ -8,13 +22,16 @@ export default function QuoteEditor({
   onAddItem,
   onRemoveItem,
   onNewQuote,
+  onBlurField,
 }) {
+  const blur = (key) => () => onBlurField?.(key);
+
   return (
     <section className="panel editor-panel" aria-labelledby="editor-heading">
       <div className="panel-head">
         <div>
           <h2 id="editor-heading">Quote details</h2>
-          <p>Fill in the client, services and terms. Totals update live.</p>
+          <p>Fill in your business, the client, services and terms. Totals update live.</p>
         </div>
         {onNewQuote ? (
           <button type="button" className="btn btn-ghost" onClick={onNewQuote}>
@@ -23,6 +40,48 @@ export default function QuoteEditor({
         ) : null}
       </div>
 
+      <h3 className="section-heading">Your business</h3>
+      <div className="field-grid">
+        <div className="field">
+          <label htmlFor="business-name">Business / your name</label>
+          <input
+            id="business-name"
+            type="text"
+            autoComplete="organization"
+            placeholder="e.g. Studio North Design"
+            value={quote.businessName ?? ""}
+            onChange={(event) => onFieldChange("businessName", event.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="business-phone">Phone / WhatsApp</label>
+          <input
+            id="business-phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="e.g. +92 300 1234567"
+            value={quote.businessPhone ?? ""}
+            onChange={(event) => onFieldChange("businessPhone", event.target.value)}
+          />
+        </div>
+        <div className="field field-wide">
+          <label htmlFor="business-email">Email</label>
+          <input
+            id="business-email"
+            type="email"
+            autoComplete="email"
+            placeholder="e.g. hello@yourstudio.com"
+            value={quote.businessEmail ?? ""}
+            aria-invalid={Boolean(errors.businessEmail)}
+            aria-describedby={errors.businessEmail ? "business-email-error" : undefined}
+            onChange={(event) => onFieldChange("businessEmail", event.target.value)}
+            onBlur={blur("businessEmail")}
+          />
+          <FieldError id="business-email-error" message={errors.businessEmail} />
+        </div>
+      </div>
+
+      <h3 className="section-heading">Client &amp; project</h3>
       <div className="field-grid">
         <div className="field">
           <label htmlFor="client-name">Client name *</label>
@@ -35,12 +94,9 @@ export default function QuoteEditor({
             aria-invalid={Boolean(errors.clientName)}
             aria-describedby={errors.clientName ? "client-name-error" : undefined}
             onChange={(event) => onFieldChange("clientName", event.target.value)}
+            onBlur={blur("clientName")}
           />
-          {errors.clientName ? (
-            <p className="error-text" id="client-name-error" role="alert">
-              {errors.clientName}
-            </p>
-          ) : null}
+          <FieldError id="client-name-error" message={errors.clientName} />
         </div>
 
         <div className="field">
@@ -52,6 +108,32 @@ export default function QuoteEditor({
             value={quote.projectTitle}
             onChange={(event) => onFieldChange("projectTitle", event.target.value)}
           />
+        </div>
+
+        <div className="field">
+          <label htmlFor="quote-number">Quote number</label>
+          <input
+            id="quote-number"
+            type="text"
+            placeholder="QC-2026-001"
+            value={quote.quoteNumber ?? ""}
+            onChange={(event) => onFieldChange("quoteNumber", event.target.value)}
+          />
+        </div>
+
+        <div className="field">
+          <label htmlFor="quote-status">Status</label>
+          <select
+            id="quote-status"
+            value={quote.status ?? "Draft"}
+            onChange={(event) => onFieldChange("status", event.target.value)}
+          >
+            {QUOTE_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {status}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="field">
@@ -70,6 +152,16 @@ export default function QuoteEditor({
         </div>
 
         <div className="field">
+          <label htmlFor="issue-date">Issue date</label>
+          <input
+            id="issue-date"
+            type="date"
+            value={quote.issueDate ?? ""}
+            onChange={(event) => onFieldChange("issueDate", event.target.value)}
+          />
+        </div>
+
+        <div className="field">
           <label htmlFor="valid-until">Valid until</label>
           <input
             id="valid-until"
@@ -79,12 +171,12 @@ export default function QuoteEditor({
           />
         </div>
 
-        <div className="field field-wide">
+        <div className="field">
           <label htmlFor="payment-terms">Payment terms</label>
           <input
             id="payment-terms"
             type="text"
-            placeholder="e.g. 50% upfront, 50% on launch"
+            placeholder="e.g. 50% advance, balance on launch"
             value={quote.paymentTerms}
             onChange={(event) => onFieldChange("paymentTerms", event.target.value)}
           />
@@ -117,14 +209,15 @@ export default function QuoteEditor({
       <div className="items">
         {quote.items.map((item, index) => {
           const quantityError = errors[`item-quantity-${index}`];
+          const rateError = errors[`item-rate-${index}`];
           return (
             <div className="item-row" key={item.id}>
-              <div className="field">
-                <label htmlFor={`service-${item.id}`}>Service</label>
+              <div className="field item-service">
+                <label htmlFor={`service-${item.id}`}>Service {index + 1}</label>
                 <input
                   id={`service-${item.id}`}
                   type="text"
-                  placeholder="Website design"
+                  placeholder="e.g. Website design"
                   value={item.service}
                   onChange={(event) =>
                     onItemChange(item.id, "service", event.target.value)
@@ -133,17 +226,17 @@ export default function QuoteEditor({
               </div>
               <div className="field item-description">
                 <label htmlFor={`description-${item.id}`}>Description</label>
-                <input
+                <textarea
                   id={`description-${item.id}`}
-                  type="text"
-                  placeholder="What is included?"
+                  rows={2}
+                  placeholder="What is included? Write as much detail as the client needs."
                   value={item.description}
                   onChange={(event) =>
                     onItemChange(item.id, "description", event.target.value)
                   }
                 />
               </div>
-              <div className="field">
+              <div className="field item-qty">
                 <label htmlFor={`quantity-${item.id}`}>Qty</label>
                 <input
                   id={`quantity-${item.id}`}
@@ -159,18 +252,14 @@ export default function QuoteEditor({
                   onChange={(event) =>
                     onItemChange(item.id, "quantity", event.target.value)
                   }
+                  onBlur={blur(`item-quantity-${index}`)}
                 />
-                {quantityError ? (
-                  <p
-                    className="error-text"
-                    id={`quantity-error-${item.id}`}
-                    role="alert"
-                  >
-                    {quantityError}
-                  </p>
-                ) : null}
+                <FieldError
+                  id={`quantity-error-${item.id}`}
+                  message={quantityError}
+                />
               </div>
-              <div className="field">
+              <div className="field item-rate">
                 <label htmlFor={`rate-${item.id}`}>Rate</label>
                 <input
                   id={`rate-${item.id}`}
@@ -180,12 +269,16 @@ export default function QuoteEditor({
                   inputMode="decimal"
                   placeholder="0.00"
                   value={item.rate}
+                  aria-invalid={Boolean(rateError)}
+                  aria-describedby={rateError ? `rate-error-${item.id}` : undefined}
                   onChange={(event) =>
                     onItemChange(item.id, "rate", event.target.value)
                   }
+                  onBlur={blur(`item-rate-${index}`)}
                 />
+                <FieldError id={`rate-error-${item.id}`} message={rateError} />
               </div>
-              <div className="field">
+              <div className="field item-amount-field">
                 <span className="field-label" id={`amount-label-${item.id}`}>
                   Amount
                 </span>
@@ -198,7 +291,7 @@ export default function QuoteEditor({
               </div>
               <button
                 type="button"
-                className="icon-btn"
+                className="icon-btn item-remove"
                 aria-label={`Remove service ${index + 1}${item.service ? `: ${item.service}` : ""}`}
                 title={
                   quote.items.length === 1
@@ -233,12 +326,9 @@ export default function QuoteEditor({
             onChange={(event) =>
               onFieldChange("discountPercent", event.target.value)
             }
+            onBlur={blur("discountPercent")}
           />
-          {errors.discountPercent ? (
-            <p className="error-text" id="discount-error" role="alert">
-              {errors.discountPercent}
-            </p>
-          ) : null}
+          <FieldError id="discount-error" message={errors.discountPercent} />
         </div>
         <div className="field">
           <label htmlFor="tax-percent">Tax %</label>
@@ -253,15 +343,34 @@ export default function QuoteEditor({
             aria-invalid={Boolean(errors.taxPercent)}
             aria-describedby={errors.taxPercent ? "tax-error" : undefined}
             onChange={(event) => onFieldChange("taxPercent", event.target.value)}
+            onBlur={blur("taxPercent")}
           />
-          {errors.taxPercent ? (
-            <p className="error-text" id="tax-error" role="alert">
-              {errors.taxPercent}
-            </p>
-          ) : null}
+          <FieldError id="tax-error" message={errors.taxPercent} />
+        </div>
+        <div className="field">
+          <label htmlFor="advance-percent">Advance %</label>
+          <input
+            id="advance-percent"
+            type="number"
+            min="0"
+            max="100"
+            step="5"
+            inputMode="decimal"
+            value={quote.advancePercent ?? 0}
+            aria-invalid={Boolean(errors.advancePercent)}
+            aria-describedby={
+              errors.advancePercent ? "advance-error" : undefined
+            }
+            onChange={(event) =>
+              onFieldChange("advancePercent", event.target.value)
+            }
+            onBlur={blur("advancePercent")}
+          />
+          <FieldError id="advance-error" message={errors.advancePercent} />
         </div>
         <p className="totals-hint">
-          Discount is applied first, then tax on the discounted amount.
+          Discount applies first, then tax. Advance is the % of the total due
+          upfront; the rest is the balance on completion.
         </p>
       </div>
     </section>

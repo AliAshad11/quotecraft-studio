@@ -1,4 +1,13 @@
-import { formatMoney, lineAmount } from "@/lib/calculations";
+import {
+  formatDate,
+  formatMoney,
+  lineAmount,
+  visibleQuoteItems,
+} from "@/lib/calculations";
+
+export function statusClass(status) {
+  return `status-badge status-${String(status ?? "Draft").toLowerCase()}`;
+}
 
 export default function QuotePreview({
   quote,
@@ -7,23 +16,63 @@ export default function QuotePreview({
   onCopy,
   onPrint,
 }) {
+  const items = visibleQuoteItems(quote.items);
+  const businessContact = [quote.businessEmail, quote.businessPhone]
+    .map((value) => String(value ?? "").trim())
+    .filter(Boolean)
+    .join("  ·  ");
+
   return (
     <section className="preview-wrap" aria-labelledby="preview-heading">
       <div className="preview" id="printable-quote">
-        <div className="preview-head">
-          <div>
-            <p className="preview-kicker">Quote</p>
-            <h2 id="preview-heading">{quote.clientName || "Your client"}</h2>
-            {quote.projectTitle ? (
-              <p className="preview-project">{quote.projectTitle}</p>
+        <div className="doc-accent" aria-hidden="true" />
+
+        <header className="doc-header">
+          <div className="doc-business">
+            <p className="doc-business-name">
+              {quote.businessName?.trim() || "Your business"}
+            </p>
+            {businessContact ? (
+              <p className="doc-business-contact">{businessContact}</p>
             ) : null}
           </div>
-          {quote.validUntil ? (
-            <p className="preview-valid">
-              Valid until
-              <strong>{quote.validUntil}</strong>
-            </p>
-          ) : null}
+          <div className="doc-title-block">
+            <p className="doc-title">QUOTE</p>
+            {quote.quoteNumber ? (
+              <p className="doc-number">{quote.quoteNumber}</p>
+            ) : null}
+            <span className={statusClass(quote.status)}>
+              {quote.status ?? "Draft"}
+            </span>
+          </div>
+        </header>
+
+        <div className="doc-meta">
+          <div className="doc-client">
+            <p className="doc-label">Prepared for</p>
+            <h2 id="preview-heading">{quote.clientName || "Your client"}</h2>
+            {quote.projectTitle ? (
+              <p className="doc-project">{quote.projectTitle}</p>
+            ) : null}
+          </div>
+          <dl className="doc-dates">
+            {quote.issueDate ? (
+              <div>
+                <dt>Issued</dt>
+                <dd>{formatDate(quote.issueDate)}</dd>
+              </div>
+            ) : null}
+            {quote.validUntil ? (
+              <div>
+                <dt>Valid until</dt>
+                <dd>{formatDate(quote.validUntil)}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Currency</dt>
+              <dd>{quote.currency}</dd>
+            </div>
+          </dl>
         </div>
 
         <table className="preview-table">
@@ -36,56 +85,106 @@ export default function QuotePreview({
             </tr>
           </thead>
           <tbody>
-            {quote.items.map((item) => (
-              <tr key={item.id}>
-                <td>
-                  <span className="preview-service">
-                    {item.service || "Service"}
-                  </span>
-                  {item.description ? (
-                    <span className="preview-description">{item.description}</span>
-                  ) : null}
-                </td>
-                <td className="num">{item.quantity || 0}</td>
-                <td className="num">{formatMoney(item.rate, quote.currency)}</td>
-                <td className="num">
-                  {formatMoney(lineAmount(item), quote.currency)}
+            {items.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="preview-empty">
+                  Add a service on the left and it will appear here.
                 </td>
               </tr>
-            ))}
+            ) : (
+              items.map((item) => (
+                <tr key={item.id}>
+                  <td>
+                    <span className="preview-service">
+                      {item.service?.trim() || "Service"}
+                    </span>
+                    {item.description?.trim() ? (
+                      <span className="preview-description">
+                        {item.description.trim()}
+                      </span>
+                    ) : null}
+                  </td>
+                  <td className="num">{item.quantity || 0}</td>
+                  <td className="num">{formatMoney(item.rate, quote.currency)}</td>
+                  <td className="num amount-cell">
+                    {formatMoney(lineAmount(item), quote.currency)}
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
 
-        <dl className="totals-list" aria-live="polite">
-          <div>
-            <dt>Subtotal</dt>
-            <dd>{formatMoney(totals.subtotal, quote.currency)}</dd>
+        <div className="totals-row">
+          <div className="totals-note">
+            {totals.advancePercent > 0 ? (
+              <p>
+                To book this project, an advance of{" "}
+                <strong>
+                  {formatMoney(totals.advanceAmount, quote.currency)}
+                </strong>{" "}
+                is due on acceptance.
+              </p>
+            ) : null}
           </div>
-          {totals.discountAmount > 0 ? (
+          <dl className="totals-list" aria-live="polite">
             <div>
-              <dt>Discount ({totals.discountPercent}%)</dt>
-              <dd>−{formatMoney(totals.discountAmount, quote.currency)}</dd>
+              <dt>Subtotal</dt>
+              <dd>{formatMoney(totals.subtotal, quote.currency)}</dd>
             </div>
-          ) : null}
-          {totals.taxAmount > 0 ? (
-            <div>
-              <dt>Tax ({totals.taxPercent}%)</dt>
-              <dd>{formatMoney(totals.taxAmount, quote.currency)}</dd>
+            {totals.discountAmount > 0 ? (
+              <div>
+                <dt>Discount ({totals.discountPercent}%)</dt>
+                <dd>−{formatMoney(totals.discountAmount, quote.currency)}</dd>
+              </div>
+            ) : null}
+            {totals.taxAmount > 0 ? (
+              <div>
+                <dt>Tax ({totals.taxPercent}%)</dt>
+                <dd>{formatMoney(totals.taxAmount, quote.currency)}</dd>
+              </div>
+            ) : null}
+            <div className="grand-total">
+              <dt>Total</dt>
+              <dd>{formatMoney(totals.total, quote.currency)}</dd>
             </div>
-          ) : null}
-          <div className="grand-total">
-            <dt>Total</dt>
-            <dd>{formatMoney(totals.total, quote.currency)}</dd>
-          </div>
-        </dl>
+            {totals.advancePercent > 0 ? (
+              <>
+                <div className="advance-row">
+                  <dt>Advance due ({totals.advancePercent}%)</dt>
+                  <dd>{formatMoney(totals.advanceAmount, quote.currency)}</dd>
+                </div>
+                <div>
+                  <dt>Balance on completion</dt>
+                  <dd>{formatMoney(totals.balanceAmount, quote.currency)}</dd>
+                </div>
+              </>
+            ) : null}
+          </dl>
+        </div>
 
-        {quote.paymentTerms ? (
-          <p className="preview-terms">
-            <strong>Payment terms:</strong> {quote.paymentTerms}
-          </p>
+        {quote.paymentTerms?.trim() ? (
+          <section className="doc-section">
+            <h3>Payment terms</h3>
+            <p>{quote.paymentTerms.trim()}</p>
+          </section>
         ) : null}
-        {quote.notes ? <p className="preview-notes">{quote.notes}</p> : null}
-        <p className="preview-foot">Generated with QuoteCraft Studio</p>
+        {quote.notes?.trim() ? (
+          <section className="doc-section">
+            <h3>Notes</h3>
+            <p>{quote.notes.trim()}</p>
+          </section>
+        ) : null}
+
+        <footer className="doc-footer">
+          <p>
+            {quote.businessName?.trim()
+              ? `Thank you for considering ${quote.businessName.trim()}.`
+              : "Thank you for your consideration."}
+            {businessContact ? ` Questions? ${businessContact}` : ""}
+          </p>
+          <p className="doc-generated">Generated with QuoteCraft Studio</p>
+        </footer>
       </div>
 
       <div className="actions no-print">
