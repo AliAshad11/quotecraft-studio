@@ -16,3 +16,6 @@ out/
 
 # local tooling
 .vercel/
+data/
+.api-stash/
+.env*.local

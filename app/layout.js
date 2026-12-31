@@ -1,9 +1,13 @@
 import "./globals.css";
+import AuthProvider from "@/components/AuthProvider";
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
+import ScrollToTop from "@/components/ScrollToTop";
 
 const SITE_URL = "https://quotecraft-studio.vercel.app";
 const TITLE = "QuoteCraft Studio — Free Freelance Quote & Proposal Builder";
 const DESCRIPTION =
-  "Create professional freelance quotes and proposals free online. Live totals with discount, tax and advance payment, saved quotes, copy-ready summaries and a client-ready PDF — no sign-up, works in your browser.";
+  "QuoteCraft Studio helps freelancers and small agencies create a professional price quote in minutes — add services, tax and advance payment, then download a clean PDF to send the client. Free to start.";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -112,7 +116,12 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {children}
+        <AuthProvider>
+          <ScrollToTop />
+          <Header />
+          {children}
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );
