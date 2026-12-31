@@ -18,10 +18,10 @@ export default function QuotePreview({
   onPrint,
 }) {
   const items = visibleQuoteItems(quote.items);
-  const businessContact = [quote.businessEmail, quote.businessPhone]
+  const contactItems = [quote.businessEmail, quote.businessPhone]
     .map((value) => String(value ?? "").trim())
-    .filter(Boolean)
-    .join("  ·  ");
+    .filter(Boolean);
+  const businessContact = contactItems.join("  ·  ");
 
   return (
     <section className="preview-wrap" aria-labelledby="preview-heading">
@@ -46,8 +46,15 @@ export default function QuotePreview({
               <p className="doc-business-name">
                 {quote.businessName?.trim() || "Your business"}
               </p>
-              {businessContact ? (
-                <p className="doc-business-contact">{businessContact}</p>
+              {contactItems.length ? (
+                <p className="doc-business-contact">
+                  {contactItems.map((item, index) => (
+                    <span className="doc-contact-item" key={item}>
+                      {index > 0 ? <span aria-hidden="true">· </span> : null}
+                      {item}
+                    </span>
+                  ))}
+                </p>
               ) : null}
             </div>
           </div>
