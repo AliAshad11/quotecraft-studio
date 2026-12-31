@@ -1,16 +1,16 @@
 :root {
-  color-scheme: dark;
-  --bg: #0b1020;
-  --panel: rgba(255, 255, 255, 0.045);
-  --panel-border: rgba(255, 255, 255, 0.14);
-  --input-bg: rgba(13, 20, 38, 0.92);
-  --text: #f2f5ff;
-  --muted: #c3cee6;
-  --accent: #34d399;
-  --accent-strong: #10b981;
-  --accent-soft: #6ee7b7;
-  --danger: #fca5a5;
-  --danger-strong: #ef4444;
+  color-scheme: light;
+  --bg: #f6f3ec;
+  --panel: rgba(255, 255, 255, 0.88);
+  --panel-border: rgba(76, 58, 140, 0.16);
+  --input-bg: #ffffff;
+  --text: #211c3d;
+  --muted: #514b73;
+  --accent: #0f766e;
+  --accent-strong: #6d28d9;
+  --accent-soft: #5b21b6;
+  --danger: #b91c1c;
+  --danger-strong: #dc2626;
   --radius: 16px;
 }
 
@@ -24,12 +24,14 @@ html {
 
 body {
   margin: 0;
+  overflow-x: clip;
   font-family:
     Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
     sans-serif;
   background:
-    radial-gradient(900px 500px at 15% -10%, rgba(52, 211, 153, 0.16), transparent 60%),
-    radial-gradient(800px 500px at 90% 0%, rgba(124, 58, 237, 0.18), transparent 60%),
+    radial-gradient(900px 500px at 12% -10%, rgba(109, 40, 217, 0.14), transparent 60%),
+    radial-gradient(800px 500px at 92% 0%, rgba(13, 148, 136, 0.14), transparent 60%),
+    radial-gradient(700px 420px at 55% 110%, rgba(245, 158, 11, 0.1), transparent 60%),
     var(--bg);
   color: var(--text);
   min-height: 100vh;
@@ -67,9 +69,9 @@ body {
   border-radius: 14px;
   font-size: 26px;
   font-weight: 800;
-  color: #06281c;
-  background: linear-gradient(135deg, #6ee7b7, #34d399 55%, #2dd4bf);
-  box-shadow: 0 10px 30px rgba(52, 211, 153, 0.35);
+  color: #ffffff;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9 55%, #0d9488);
+  box-shadow: 0 10px 28px rgba(109, 40, 217, 0.32);
   flex-shrink: 0;
 }
 
@@ -147,7 +149,7 @@ body {
 }
 
 .toast-success .toast-icon {
-  background: var(--accent);
+  background: #34d399;
   color: #052e22;
 }
 
@@ -177,7 +179,7 @@ body {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(360px, 0.95fr);
+  grid-template-columns: minmax(0, 1.35fr) minmax(400px, 1fr);
   gap: 22px;
   align-items: start;
 }
@@ -188,6 +190,7 @@ body {
   border-radius: var(--radius);
   padding: 24px;
   backdrop-filter: blur(8px);
+  box-shadow: 0 12px 34px rgba(49, 36, 102, 0.07);
   min-width: 0;
 }
 
@@ -261,7 +264,7 @@ textarea {
   color: var(--text);
   font: inherit;
   font-size: 16px;
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 textarea {
@@ -273,7 +276,7 @@ textarea {
 
 input::placeholder,
 textarea::placeholder {
-  color: #9fb0d0;
+  color: #6b648f;
 }
 
 input[aria-invalid="true"],
@@ -281,8 +284,16 @@ textarea[aria-invalid="true"] {
   border-color: var(--danger-strong);
 }
 
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--accent-strong);
+  box-shadow: 0 0 0 3px rgba(109, 40, 217, 0.14);
+  outline: none;
+}
+
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid rgba(109, 40, 217, 0.55);
   outline-offset: 2px;
 }
 
@@ -322,7 +333,7 @@ textarea[aria-invalid="true"] {
  */
 .item-row {
   display: grid;
-  grid-template-columns: 96px minmax(120px, 1fr) minmax(132px, auto) 44px;
+  grid-template-columns: 96px minmax(110px, 1fr) minmax(120px, auto) 44px;
   grid-template-areas:
     "service service service service"
     "description description description description"
@@ -332,7 +343,7 @@ textarea[aria-invalid="true"] {
   padding: 16px;
   border: 1px solid var(--panel-border);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
+  background: #fbf9ff;
 }
 
 .item-service {
@@ -370,11 +381,11 @@ textarea[aria-invalid="true"] {
   min-height: 44px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(52, 211, 153, 0.12);
+  background: #f1eafd;
   color: var(--accent-soft);
   font-weight: 800;
   font-size: 15px;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .icon-btn {
@@ -401,7 +412,7 @@ textarea[aria-invalid="true"] {
 
 .totals-controls {
   display: grid;
-  grid-template-columns: repeat(3, minmax(120px, 170px)) 1fr;
+  grid-template-columns: repeat(3, minmax(0, 170px)) minmax(0, 1fr);
   gap: 14px;
   align-items: end;
   margin-top: 22px;
@@ -430,7 +441,8 @@ textarea[aria-invalid="true"] {
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
 }
 
 .btn:active {
@@ -438,16 +450,17 @@ textarea[aria-invalid="true"] {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #34d399, #10b981);
-  color: #052e22;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(109, 40, 217, 0.28);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #6ee7b7, #34d399);
+  background: linear-gradient(135deg, #8b5cf6, #7c3aed);
 }
 
 .btn-ghost {
-  background: rgba(255, 255, 255, 0.05);
+  background: #ffffff;
   border-color: var(--panel-border);
   color: var(--text);
 }
@@ -465,12 +478,12 @@ textarea[aria-invalid="true"] {
 
 .btn-danger {
   background: transparent;
-  border-color: rgba(239, 68, 68, 0.55);
+  border-color: rgba(220, 38, 38, 0.5);
   color: var(--danger);
 }
 
 .btn-danger:hover {
-  background: rgba(239, 68, 68, 0.14);
+  background: rgba(220, 38, 38, 0.08);
 }
 
 /* ---------- Status badges ---------- */
@@ -509,10 +522,18 @@ textarea[aria-invalid="true"] {
 
 /* ---------- Preview document (screen + PDF share this design) ---------- */
 
+/*
+ * The document adapts to its own column width (container queries), not the
+ * viewport: at laptop widths the preview column is only ~420-520px wide
+ * even though the window is 1200-1400px, which is exactly where the old
+ * viewport-only breakpoints squeezed/clipped the document.
+ */
 .preview-wrap {
   position: sticky;
   top: 22px;
   min-width: 0;
+  container-type: inline-size;
+  container-name: quote-doc;
 }
 
 .preview {
@@ -521,8 +542,8 @@ textarea[aria-invalid="true"] {
   background: #ffffff;
   color: #111827;
   border-radius: var(--radius);
-  padding: 34px 34px 28px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  padding: clamp(20px, 6cqw, 34px) clamp(18px, 6cqw, 34px) 28px;
+  box-shadow: 0 24px 60px rgba(49, 36, 102, 0.18);
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
@@ -531,7 +552,7 @@ textarea[aria-invalid="true"] {
   position: absolute;
   inset: 0 0 auto 0;
   height: 8px;
-  background: linear-gradient(90deg, #059669, #34d399 55%, #0ea5e9);
+  background: linear-gradient(90deg, #6d28d9, #0d9488 60%, #f59e0b);
 }
 
 .doc-header {
@@ -544,7 +565,39 @@ textarea[aria-invalid="true"] {
 }
 
 .doc-business {
+  display: flex;
+  align-items: center;
+  gap: 14px;
   min-width: 0;
+  flex: 1 1 auto;
+}
+
+.doc-business-text {
+  min-width: 0;
+}
+
+.doc-logo {
+  max-width: 168px;
+  max-height: 56px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.doc-monogram {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7c3aed, #0d9488);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
 }
 
 .doc-business-name {
@@ -567,7 +620,8 @@ textarea[aria-invalid="true"] {
   flex-direction: column;
   align-items: flex-end;
   gap: 5px;
-  flex-shrink: 0;
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .doc-title {
@@ -575,7 +629,7 @@ textarea[aria-invalid="true"] {
   font-size: 30px;
   font-weight: 800;
   letter-spacing: 0.12em;
-  color: #059669;
+  color: #6d28d9;
   line-height: 1;
 }
 
@@ -599,7 +653,7 @@ textarea[aria-invalid="true"] {
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #047857;
+  color: #6d28d9;
 }
 
 .doc-client {
@@ -621,7 +675,8 @@ textarea[aria-invalid="true"] {
 
 .doc-dates {
   margin: 0;
-  flex-shrink: 0;
+  flex: 0 1 240px;
+  min-width: min(200px, 100%);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -643,11 +698,12 @@ textarea[aria-invalid="true"] {
   margin: 0;
   font-weight: 700;
   text-align: right;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .preview-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   margin-top: 14px;
   font-size: 14px;
@@ -656,13 +712,13 @@ textarea[aria-invalid="true"] {
 .preview-table th {
   text-align: left;
   padding: 10px 12px;
-  background: #ecfdf5;
-  color: #065f46;
+  background: #f1eafd;
+  color: #4c1d95;
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  border-bottom: 2px solid #a7f3d0;
+  border-bottom: 2px solid #ddd0fb;
 }
 
 .preview-table td {
@@ -675,11 +731,22 @@ textarea[aria-invalid="true"] {
   background: #f9fafb;
 }
 
+.preview-table th:nth-child(2) {
+  width: 48px;
+}
+
+.preview-table th:nth-child(3) {
+  width: 104px;
+}
+
+.preview-table th:nth-child(4) {
+  width: 116px;
+}
+
 .preview-table .num {
   text-align: right;
-  white-space: nowrap;
-  width: 1%;
-  padding-left: 18px;
+  overflow-wrap: anywhere;
+  padding-left: 14px;
 }
 
 .preview-service {
@@ -710,18 +777,23 @@ textarea[aria-invalid="true"] {
 
 .totals-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
   align-items: start;
   margin-top: 18px;
 }
 
+.totals-note:empty {
+  display: none;
+}
+
 .totals-note p {
   margin: 0;
+  overflow-wrap: anywhere;
   font-size: 13.5px;
   color: #374151;
   background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  border: 1px solid #99e5d6;
   border-radius: 10px;
   padding: 12px 14px;
 }
@@ -737,19 +809,22 @@ textarea[aria-invalid="true"] {
 .totals-list > div {
   display: flex;
   justify-content: space-between;
-  gap: 24px;
+  gap: 16px;
   padding: 5px 0;
   font-size: 14px;
 }
 
 .totals-list dt {
   color: #374151;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .totals-list dd {
   margin: 0;
   font-weight: 700;
-  white-space: nowrap;
+  text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .totals-list .grand-total {
@@ -765,13 +840,13 @@ textarea[aria-invalid="true"] {
 }
 
 .totals-list .grand-total dd {
-  color: #047857;
+  color: #6d28d9;
   font-weight: 800;
 }
 
 .totals-list .advance-row dt,
 .totals-list .advance-row dd {
-  color: #047857;
+  color: #0f766e;
   font-weight: 800;
 }
 
@@ -785,7 +860,7 @@ textarea[aria-invalid="true"] {
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #047857;
+  color: #6d28d9;
 }
 
 .doc-section p {
@@ -882,9 +957,10 @@ textarea[aria-invalid="true"] {
 
 .saved-controls {
   display: grid;
-  grid-template-columns: minmax(220px, 1.4fr) minmax(150px, 0.8fr) minmax(160px, 0.9fr);
+  grid-template-columns: minmax(180px, 1.4fr) minmax(130px, 0.8fr) minmax(140px, 0.9fr);
   gap: 12px;
-  flex: 1 1 520px;
+  flex: 1 1 460px;
+  min-width: 0;
   max-width: 760px;
 }
 
@@ -914,11 +990,11 @@ textarea[aria-invalid="true"] {
   padding: 16px 18px;
   border: 1px solid var(--panel-border);
   border-radius: 14px;
-  background: rgba(255, 255, 255, 0.025);
+  background: #ffffff;
 }
 
 .saved-card-active {
-  border-color: rgba(52, 211, 153, 0.6);
+  border-color: rgba(109, 40, 217, 0.55);
 }
 
 .saved-main {
@@ -938,7 +1014,7 @@ textarea[aria-invalid="true"] {
 .active-badge {
   padding: 3px 10px;
   border-radius: 999px;
-  background: rgba(52, 211, 153, 0.18);
+  background: #f1eafd;
   color: var(--accent-soft);
   font-size: 11px;
   font-weight: 800;
@@ -964,7 +1040,7 @@ textarea[aria-invalid="true"] {
   font-size: 18px;
   font-weight: 800;
   color: var(--accent-soft);
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .saved-actions {
@@ -975,7 +1051,7 @@ textarea[aria-invalid="true"] {
 
 /* ---------- Responsive ---------- */
 
-@media (max-width: 1100px) {
+@media (max-width: 1150px) {
   .layout {
     grid-template-columns: 1fr;
   }
@@ -1128,6 +1204,201 @@ textarea[aria-invalid="true"] {
 
   .doc-title {
     font-size: 26px;
+  }
+}
+
+
+/* ---------- Company logo upload ---------- */
+
+.logo-upload {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border: 1px dashed var(--panel-border);
+  border-radius: 12px;
+  background: #fbf9ff;
+}
+
+.logo-thumb {
+  max-width: 160px;
+  max-height: 56px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 6px;
+}
+
+.logo-monogram {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #7c3aed, #0d9488);
+  color: #ffffff;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.logo-upload-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.logo-upload-btn {
+  position: relative;
+  cursor: pointer;
+}
+
+.logo-upload-btn input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.logo-hint {
+  margin: 0;
+  flex: 1 1 100%;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ---------- Document container queries ----------
+ * The preview column width decides the document layout. Below ~640px of
+ * document width the advance note and totals stack full-width (never a
+ * squeezed word-by-word column); header/meta stack below ~560px. */
+
+@container quote-doc (min-width: 641px) {
+  .totals-row {
+    grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+    gap: 24px;
+  }
+
+  .totals-row:has(.totals-note:empty) .totals-list {
+    grid-column: 2;
+  }
+}
+
+@container quote-doc (max-width: 560px) {
+  .doc-header,
+  .doc-meta {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .doc-title-block {
+    align-items: flex-start;
+  }
+
+  .doc-dates {
+    flex: none;
+    width: 100%;
+  }
+
+  .doc-logo {
+    max-width: 140px;
+    max-height: 48px;
+  }
+
+  .doc-header,
+  .doc-meta {
+    flex-direction: row;
+  }
+
+  .doc-title-block {
+    align-items: flex-end;
+  }
+
+  .doc-logo {
+    max-width: 55mm;
+    max-height: 16mm;
+  }
+
+  .doc-monogram {
+    width: 14mm;
+    height: 14mm;
+  }
+
+  .totals-row {
+    grid-template-columns: minmax(0, 1fr) 72mm;
+    gap: 8mm;
+  }
+
+  .totals-row:has(.totals-note:empty) .totals-list {
+    grid-column: 2;
+  }
+
+  .preview-table {
+    font-size: 13px;
+  }
+
+  .preview-table th,
+  .preview-table td {
+    padding: 10px 8px;
+  }
+
+  .preview-table th:nth-child(2) {
+    width: 38px;
+  }
+
+  .preview-table th:nth-child(3) {
+    width: 88px;
+  }
+
+  .preview-table th:nth-child(4) {
+    width: 98px;
+  }
+
+  .preview-table .num {
+    padding-left: 8px;
+  }
+}
+
+@container quote-doc (max-width: 400px) {
+  .doc-title {
+    font-size: 25px;
+  }
+
+  .doc-business-name {
+    font-size: 18px;
+  }
+
+  .doc-client h2 {
+    font-size: 20px;
+  }
+
+  .preview-table {
+    font-size: 12.5px;
+  }
+
+  .preview-table th:nth-child(2) {
+    width: 32px;
+  }
+
+  .preview-table th:nth-child(3) {
+    width: 76px;
+  }
+
+  .preview-table th:nth-child(4) {
+    width: 86px;
+  }
+
+  .totals-list .grand-total {
+    font-size: 17px;
   }
 }
 
