@@ -21,7 +21,7 @@ export default function SavedQuotes({
   onDelete,
 }) {
   return (
-    <section className="panel saved-panel" aria-labelledby="saved-heading">
+    <section className="panel saved-panel" id="saved-quotes" aria-labelledby="saved-heading">
       <div className="panel-head saved-head">
         <div>
           <h2 id="saved-heading">Saved quotes</h2>

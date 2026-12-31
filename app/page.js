@@ -470,22 +470,80 @@ export default function HomePage() {
   }
 
   return (
-    <div className="shell">
-      <header className="topbar">
-        <div className="brand">
-          <span className="brand-mark" aria-hidden="true">
-            Q
-          </span>
-          <div>
-            <h1>QuoteCraft Studio</h1>
-            <p className="tagline">
-              Make a beautiful, professional quote in minutes — free, no sign-up.
-            </p>
-          </div>
+    <>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <a className="brand" href="#top" aria-label="QuoteCraft Studio home">
+            <svg
+              className="brand-mark"
+              viewBox="0 0 52 52"
+              role="img"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <defs>
+                <linearGradient id="brand-gradient" x1="0" y1="0" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stopColor="#7c3aed" />
+                  <stop offset="0.55" stopColor="#6d28d9" />
+                  <stop offset="1" stopColor="#0d9488" />
+                </linearGradient>
+              </defs>
+              <rect width="52" height="52" rx="14" fill="url(#brand-gradient)" />
+              <path
+                d="M17 13h13l7 7v19a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V15a2 2 0 0 1 2-2Z"
+                fill="#ffffff"
+                opacity="0.96"
+              />
+              <path d="M30 13v7h7" fill="#ddd0fb" />
+              <path
+                d="M20 27h12M20 32h8"
+                stroke="#6d28d9"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="m29.5 35.5 2.4 2.4 4.6-5"
+                fill="none"
+                stroke="#0f766e"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <span className="brand-text">
+              <span className="brand-name">QuoteCraft Studio</span>
+              <span className="tagline">
+                Beautiful, professional quotes in minutes
+              </span>
+            </span>
+          </a>
+
+          <nav className="site-nav" aria-label="Main navigation">
+            <a href="#create-quote">Create quote</a>
+            <a href="#saved-quotes">Saved quotes</a>
+            <a
+              href="https://github.com/AliAshad11/quotecraft-studio"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub
+            </a>
+            <span className="free-badge">Free · No sign-up</span>
+          </nav>
         </div>
       </header>
 
-      <section className="stats-grid" aria-label="Quote statistics">
+      <div className="shell" id="top">
+        <div className="page-intro">
+          <h1>Make a beautiful, professional quote in minutes</h1>
+          <p>
+            Fill in your details, watch the quote update live, then save, copy
+            or print it as a polished PDF — free, with no sign-up. Your
+            quotes stay in your browser; nothing is uploaded anywhere.
+          </p>
+        </div>
+
+        <section className="stats-grid" aria-label="Quote statistics">
         <div className="stat-card">
           <span className="stat-value">{stats.count}</span>
           <span className="stat-label">Saved quotes</span>
@@ -541,10 +599,71 @@ export default function HomePage() {
         onDelete={handleDelete}
       />
 
-      <footer className="app-footer">
-        <p>
-          Your quotes stay in your browser — nothing is uploaded anywhere.
-        </p>
+      </div>
+
+      <footer className="site-footer">
+        <div className="site-footer-inner">
+          <div className="footer-brand">
+            <p className="footer-name">QuoteCraft Studio</p>
+            <p className="footer-desc">
+              A free, friendly quote and proposal builder for freelancers and
+              small businesses. Your quotes stay in your browser — nothing is
+              uploaded anywhere.
+            </p>
+          </div>
+
+          <nav className="footer-col" aria-label="Product">
+            <p className="footer-heading">Product</p>
+            <a href="#create-quote">Create a quote</a>
+            <a href="#saved-quotes">Saved quotes</a>
+            <a href="https://quotecraft-studio.vercel.app">Live app</a>
+            <a href="https://aliashad11.github.io/quotecraft-studio/">
+              GitHub Pages mirror
+            </a>
+          </nav>
+
+          <nav className="footer-col" aria-label="Open source">
+            <p className="footer-heading">Open source</p>
+            <a
+              href="https://github.com/AliAshad11/quotecraft-studio"
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub repository
+            </a>
+            <a
+              href="https://github.com/AliAshad11/quotecraft-studio/blob/main/CONTRIBUTING.md"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Contribute
+            </a>
+            <a
+              href="https://github.com/AliAshad11/quotecraft-studio/issues"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Report an issue
+            </a>
+          </nav>
+        </div>
+
+        <div className="footer-bottom">
+          <p>
+            © {new Date().getFullYear()} QuoteCraft Studio · Open source
+            under the MIT License
+          </p>
+          <p>
+            Built by{" "}
+            <a
+              href="https://github.com/AliAshad11"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Ali Ashhad
+            </a>
+          </p>
+        </div>
       </footer>
 
       {toast ? (
@@ -568,6 +687,6 @@ export default function HomePage() {
           </button>
         </div>
       ) : null}
-    </div>
+    </>
   );
 }

@@ -30,7 +30,7 @@ export default function QuoteEditor({
   const blur = (key) => () => onBlurField?.(key);
 
   return (
-    <section className="panel editor-panel" aria-labelledby="editor-heading">
+    <section className="panel editor-panel" id="create-quote" aria-labelledby="editor-heading">
       <div className="panel-head">
         <div>
           <h2 id="editor-heading">Quote details</h2>
