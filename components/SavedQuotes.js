@@ -33,7 +33,7 @@ export default function SavedQuotes({
             <input
               id="saved-search"
               type="search"
-              placeholder="Search by client, project or number…"
+              placeholder="Search client, project, number…"
               value={search}
               onChange={(event) => onSearchChange(event.target.value)}
             />
