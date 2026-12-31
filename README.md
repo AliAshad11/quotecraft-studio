@@ -5,6 +5,7 @@ add the client and services, watch the totals update live, then save it, copy a
 plain-text summary for email/WhatsApp, or print / save it as a PDF.
 
 **Live demo: https://quotecraft-studio.vercel.app**
+**Free mirror (GitHub Pages): https://aliashad11.github.io/quotecraft-studio/**
 
 ## Features
 
@@ -53,6 +54,25 @@ plain-text summary for email/WhatsApp, or print / save it as a PDF.
 - Browser `localStorage` for saved quotes
 - Node.js built-in test runner (`node:test`) for unit tests
 - No external APIs, no secrets, no paid services
+
+## SEO & deployment
+
+Deployed free on two hosts: Vercel (primary,
+https://quotecraft-studio.vercel.app) and a GitHub Pages mirror
+(https://aliashad11.github.io/quotecraft-studio/, deployed automatically by
+`.github/workflows/deploy-pages.yml` on every push to `main`). Canonical URLs
+always point at the Vercel domain, so search engines treat Vercel as the
+primary version.
+
+SEO included:
+
+- Keyword-rich title and description, keywords, author/creator metadata
+- Canonical URL, Open Graph and Twitter `summary_large_image` cards with a
+  1200×630 share image
+- `robots.txt` and `sitemap.xml` (Next.js metadata routes)
+- JSON-LD `WebApplication` structured data (free offer, author, features)
+- Semantic HTML with a single H1, labelled sections and accessible controls
+- Fast static rendering, fully responsive design
 
 ## Preview
 
