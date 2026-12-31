@@ -4,8 +4,7 @@ A freelance quote & proposal builder. Create a professional quote in minutes:
 add the client and services, watch the totals update live, then save it, copy a
 plain-text summary for email/WhatsApp, or print / save it as a PDF.
 
-**Live demo: coming soon** — the live link will be added here once the project
-is deployed.
+**Live demo: https://quotecraft-studio.vercel.app**
 
 ## Features
 
