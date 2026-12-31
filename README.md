@@ -9,9 +9,11 @@ plain-text summary for email/WhatsApp, or print / save it as a PDF.
 
 ## Features
 
-- **Your business details** — business/freelancer name, email and phone,
-  shown in the quote header, PDF and copy summary, saved with each quote and
-  remembered for new quotes.
+- **Your business details & logo** — business/freelancer name, email, phone
+  and your **company logo** (upload PNG/JPG/SVG/WebP; large images are
+  automatically resized), shown beside your company name in the quote header
+  and PDF, saved with each quote and remembered for new quotes. No logo yet?
+  A clean initials badge is shown instead.
 - **Quote numbers & status** — auto-generated numbers (e.g. `QC-2026-001`,
   editable) and a Draft / Sent / Accepted / Declined status with coloured
   badges and a status filter for saved quotes.
