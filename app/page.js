@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import QuoteEditor from "@/components/QuoteEditor";
+import Logo from "@/components/Logo";
 import QuotePreview from "@/components/QuotePreview";
 import SavedQuotes from "@/components/SavedQuotes";
 import {
@@ -474,48 +475,7 @@ export default function HomePage() {
       <header className="site-header">
         <div className="site-header-inner">
           <a className="brand" href="#top" aria-label="QuoteCraft Studio home">
-            <svg
-              className="brand-mark"
-              viewBox="0 0 52 52"
-              role="img"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <defs>
-                <linearGradient id="brand-gradient" x1="0" y1="0" x2="52" y2="52" gradientUnits="userSpaceOnUse">
-                  <stop offset="0" stopColor="#7c3aed" />
-                  <stop offset="0.55" stopColor="#6d28d9" />
-                  <stop offset="1" stopColor="#0d9488" />
-                </linearGradient>
-              </defs>
-              <rect width="52" height="52" rx="14" fill="url(#brand-gradient)" />
-              <path
-                d="M17 13h13l7 7v19a2 2 0 0 1-2 2H17a2 2 0 0 1-2-2V15a2 2 0 0 1 2-2Z"
-                fill="#ffffff"
-                opacity="0.96"
-              />
-              <path d="M30 13v7h7" fill="#ddd0fb" />
-              <path
-                d="M20 27h12M20 32h8"
-                stroke="#6d28d9"
-                strokeWidth="2.6"
-                strokeLinecap="round"
-              />
-              <path
-                d="m29.5 35.5 2.4 2.4 4.6-5"
-                fill="none"
-                stroke="#0f766e"
-                strokeWidth="2.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-            <span className="brand-text">
-              <span className="brand-name">QuoteCraft Studio</span>
-              <span className="tagline">
-                Beautiful, professional quotes in minutes
-              </span>
-            </span>
+            <Logo size={48} tagline idSuffix="header" />
           </a>
 
           <nav className="site-nav" aria-label="Main navigation">
@@ -604,7 +564,7 @@ export default function HomePage() {
       <footer className="site-footer">
         <div className="site-footer-inner">
           <div className="footer-brand">
-            <p className="footer-name">QuoteCraft Studio</p>
+            <p className="footer-name"><Logo size={40} idSuffix="footer" /></p>
             <p className="footer-desc">
               A free, friendly quote and proposal builder for freelancers and
               small businesses. Your quotes stay in your browser — nothing is

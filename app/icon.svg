@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="QuoteCraft Studio logo">
+  <title>QuoteCraft Studio</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="0.58" stop-color="#6d28d9"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#bg)"/>
+  <!-- folded quote sheet -->
+  <path d="M20 11h15l9 9v29a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V15a4 4 0 0 1 4-4Z" fill="#fdfbf5"/>
+  <path d="M35 11v9h9" fill="#f2c94c"/>
+  <!-- quotation mark -->
+  <g fill="#6d28d9">
+    <circle cx="25" cy="28" r="3.6"/>
+    <circle cx="35" cy="28" r="3.6"/>
+  </g>
+  <path d="M25 31.5c0 3-1.4 5-3.6 6.4M35 31.5c0 3-1.4 5-3.6 6.4" fill="none" stroke="#6d28d9" stroke-width="3.6" stroke-linecap="round"/>
+  <!-- quote lines -->
+  <path d="M22 44h16" stroke="#0f766e" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M22 49.5h10" stroke="#c4b5fd" stroke-width="3.4" stroke-linecap="round"/>
+</svg>

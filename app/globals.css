@@ -56,8 +56,7 @@ body {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(246, 243, 236, 0.88);
-  backdrop-filter: blur(12px);
+  background: #f6f3ec;
   border-bottom: 1px solid var(--panel-border);
 }
 
@@ -89,11 +88,21 @@ body {
   outline-offset: 2px;
 }
 
-.brand-mark {
-  width: 48px;
-  height: 48px;
+.logo-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  min-width: 0;
+}
+
+.logo-lockup svg {
   flex-shrink: 0;
+  display: block;
   filter: drop-shadow(0 8px 18px rgba(109, 40, 217, 0.3));
+}
+
+.footer-name .logo-lockup svg {
+  filter: none;
 }
 
 .brand-text {
@@ -126,8 +135,8 @@ body {
 .site-nav a {
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
-  padding: 8px 13px;
+  min-height: 44px;
+  padding: 10px 13px;
   border-radius: 999px;
   color: var(--text);
   font-size: 14.5px;
@@ -223,6 +232,9 @@ body {
 
 .footer-col a {
   display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 6px 0;
   align-items: center;
   min-height: 40px;
   padding: 4px 2px;
@@ -621,7 +633,7 @@ textarea:focus {
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
-  white-space: nowrap;
+  max-width: 100%;
   text-align: center;
 }
 
@@ -651,7 +663,7 @@ textarea:focus {
 }
 
 .btn-small {
-  min-height: 40px;
+  min-height: 44px;
   padding: 8px 14px;
   font-size: 14px;
 }
@@ -1286,7 +1298,7 @@ textarea:focus {
     gap: 8px 12px;
   }
 
-  .brand-mark {
+  .logo-lockup svg {
     width: 42px;
     height: 42px;
   }
@@ -1425,7 +1437,7 @@ textarea:focus {
     gap: 10px;
   }
 
-  .brand-mark {
+  .logo-lockup svg {
     width: 38px;
     height: 38px;
   }
@@ -1771,4 +1783,13 @@ textarea:focus {
   .preview-table thead {
     display: table-header-group;
   }
+}
+
+@media (max-width: 360px) {
+  .shell { padding: 16px 12px 32px; }
+  .brand-name { font-size: 16.5px; white-space: normal; }
+  .panel { padding: 16px 13px; }
+  .preview { padding: 22px 14px 20px; }
+  .site-footer-inner { grid-template-columns: minmax(0, 1fr); }
+  .item-row { padding: 12px; gap: 10px; }
 }
