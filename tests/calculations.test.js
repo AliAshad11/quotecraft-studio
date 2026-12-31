@@ -3,12 +3,15 @@ import { describe, it } from "node:test";
 
 import {
   buildQuoteSummary,
+  businessInitials,
+  dataUrlBytes,
   formatDate,
   formatMoney,
   isValidQuote,
   lineAmount,
   nextQuoteNumber,
   quoteTotals,
+  validateLogoFile,
   validateQuote,
   visibleQuoteItems,
 } from "../lib/calculations.js";
@@ -289,5 +292,38 @@ describe("buildQuoteSummary v2", () => {
     assert.match(summary, /Advance due \(50%\): \$450\.00/);
     assert.match(summary, /Balance on completion: \$450\.00/);
     assert.doesNotMatch(summary, /Service:/);
+  });
+});
+
+describe("business logo helpers", () => {
+  it("derives monogram initials from the business name", () => {
+    assert.equal(businessInitials("Studio North Design"), "SN");
+    assert.equal(businessInitials("RH Tech"), "RT");
+    assert.equal(businessInitials("Ali"), "A");
+    assert.equal(businessInitials("  rh-tech solutions "), "RT");
+    assert.equal(businessInitials(""), "Q");
+    assert.equal(businessInitials(null), "Q");
+  });
+
+  it("accepts reasonable image files and rejects the rest", () => {
+    assert.equal(validateLogoFile({ type: "image/png", size: 120_000 }), null);
+    assert.equal(validateLogoFile({ type: "image/svg+xml", size: 4_000 }), null);
+    assert.match(validateLogoFile(null), /Choose an image/);
+    assert.match(
+      validateLogoFile({ type: "application/pdf", size: 10_000 }),
+      /must be an image/,
+    );
+    assert.match(validateLogoFile({ type: "image/png", size: 0 }), /empty/);
+    assert.match(
+      validateLogoFile({ type: "image/png", size: 9 * 1024 * 1024 }),
+      /under 8 MB/,
+    );
+  });
+
+  it("estimates data URL byte size", () => {
+    // "hello" base64-encoded is 8 chars -> 5 bytes.
+    assert.equal(dataUrlBytes("data:image/png;base64,aGVsbG8="), 5);
+    assert.equal(dataUrlBytes("data:image/svg+xml,%3Csvg%3E"), 5);
+    assert.equal(dataUrlBytes(""), 0);
   });
 });
