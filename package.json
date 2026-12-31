@@ -1,0 +1,1 @@
+{"dependencies":{"next":"16.5.3","react":"19.3.1","react-dom":"19.3.1"},"description":"QuoteCraft Studio — a freelance quote and proposal builder built with Next.js.","name":"quotecraft-studio","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start","test":"node --test tests/*.test.js"},"version":"1.0.0"}
