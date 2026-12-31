@@ -8,24 +8,41 @@ plain-text summary for email/WhatsApp, or print / save it as a PDF.
 
 ## Features
 
+- **Your business details** — business/freelancer name, email and phone,
+  shown in the quote header, PDF and copy summary, saved with each quote and
+  remembered for new quotes.
+- **Quote numbers & status** — auto-generated numbers (e.g. `QC-2026-001`,
+  editable) and a Draft / Sent / Accepted / Declined status with coloured
+  badges and a status filter for saved quotes.
 - **Client & project details** — client name, project title, currency
-  (USD, PKR, EUR, GBP), valid-until date, payment terms and notes.
-- **Line items** — add, edit and remove services with description, quantity
-  and rate; every line shows its amount.
+  (USD, PKR, EUR, GBP, AED, SAR, INR, BDT), issue date, valid-until date,
+  payment terms and notes. Dates display in one friendly format everywhere
+  (e.g. 14 Jan 2027).
+- **Line items** — add, edit and remove services; descriptions are wrapping
+  text areas so nothing is ever cut off, and every line shows its amount.
+  Blank rows never appear on the client-facing quote.
 - **Live totals** — subtotal, discount % and tax % (discount applied first,
-  then tax), and the grand total, updating as you type.
+  then tax), the grand total, and an optional **advance %** split into
+  "Advance due" and "Balance on completion", updating as you type.
 - **Saved quotes** — save multiple quotes in your browser (`localStorage`),
-  then load, duplicate or delete them, with search by client or project.
+  then load, duplicate or delete them, with search by client, project or
+  quote number, status filtering, and sorting (newest, oldest, highest or
+  lowest value).
 - **Stats header** — saved-quotes count, total quoted value and average quote.
-- **Copy summary** — one click copies a clean plain-text quote for email or
-  WhatsApp.
-- **Print / PDF** — a clean print stylesheet prints only the quote itself.
-- **Validation** — clear inline messages (client name required, at least one
-  service with a rate above 0, quantity at least 1).
+- **Copy summary** — one click copies a clean plain-text quote (business,
+  number, services, totals, advance split) for email or WhatsApp.
+- **Professional print / PDF** — the preview is a client-ready A4 document:
+  business header, quote number and dates, itemised table, totals box with
+  advance/balance, payment terms, notes and footer. Printing outputs only
+  the quote document, exactly as previewed.
+- **Inline validation** — clear messages appear as you type or leave a field
+  (client name, quantity, rate, discount/tax/advance ranges, email), plus
+  save-time checks and toast feedback for every action.
 - **Sample data** — two example quotes are loaded on first visit so you can see
   how it works straight away.
-- **Responsive & accessible** — works on mobile, tablet and desktop, with
-  labelled fields and visible focus states.
+- **Responsive & accessible** — flawless on mobile, tablet and desktop, with
+  labelled fields, comfortable touch targets, strong contrast and visible
+  focus states.
 - **Private by design** — no backend, no accounts, no tracking; quotes never
   leave your browser.
 
@@ -72,15 +89,16 @@ npm start       # serve the production build
 ```
 app/
   layout.js        Root layout and page metadata
-  page.js          Main page: state, saving, stats, copy/print actions
+  page.js          Main page: state, saving, stats, toast, copy/print actions
   globals.css      All styles, including responsive and print styles
 components/
-  QuoteEditor.js   Client details, line items, discount/tax inputs
-  QuotePreview.js  Live paper-style quote preview and action buttons
-  SavedQuotes.js   Saved quotes list with search, load/duplicate/delete
+  QuoteEditor.js   Business/client details, line items, totals inputs
+  QuotePreview.js  Client-ready quote document (preview = printed PDF)
+  SavedQuotes.js   Saved quotes with search, status filter and sorting
 lib/
-  calculations.js  Pure functions: line amounts, totals, formatting,
-                   validation and the plain-text summary
+  calculations.js  Pure functions: line amounts, totals with advance split,
+                   money/date formatting, quote numbers, validation and
+                   the plain-text summary
   sampleData.js    Example quotes shown on first load
 tests/
   calculations.test.js  Unit tests for the calculation logic
@@ -92,6 +110,8 @@ tests/
 2. The discount percentage is taken off the subtotal.
 3. Tax is charged on the discounted amount.
 4. The grand total is the discounted amount plus tax.
+5. If an advance percentage is set, "Advance due" is that percentage of the
+   grand total and "Balance on completion" is the remainder.
 
 ## Contributing
 
