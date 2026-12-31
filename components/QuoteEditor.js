@@ -1,4 +1,5 @@
 import {
+  businessInitials,
   formatMoney,
   lineAmount,
   QUOTE_STATUSES,
@@ -23,6 +24,8 @@ export default function QuoteEditor({
   onRemoveItem,
   onNewQuote,
   onBlurField,
+  onLogoChange,
+  onLogoRemove,
 }) {
   const blur = (key) => () => onBlurField?.(key);
 
@@ -31,7 +34,7 @@ export default function QuoteEditor({
       <div className="panel-head">
         <div>
           <h2 id="editor-heading">Quote details</h2>
-          <p>Fill in your business, the client, services and terms. Totals update live.</p>
+          <p>Just fill this in step by step — your quote on the right updates as you type. Nothing is uploaded; everything stays in your browser.</p>
         </div>
         {onNewQuote ? (
           <button type="button" className="btn btn-ghost" onClick={onNewQuote}>
@@ -40,7 +43,7 @@ export default function QuoteEditor({
         ) : null}
       </div>
 
-      <h3 className="section-heading">Your business</h3>
+      <h3 className="section-heading">1 · Your business</h3>
       <div className="field-grid">
         <div className="field">
           <label htmlFor="business-name">Business / your name</label>
@@ -79,9 +82,58 @@ export default function QuoteEditor({
           />
           <FieldError id="business-email-error" message={errors.businessEmail} />
         </div>
+        <div className="field field-wide">
+          <span className="field-label" id="business-logo-label">
+            Company logo
+          </span>
+          <div className="logo-upload">
+            {quote.businessLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="logo-thumb"
+                src={quote.businessLogo}
+                alt="Your company logo"
+              />
+            ) : (
+              <span className="logo-monogram" aria-hidden="true">
+                {businessInitials(quote.businessName)}
+              </span>
+            )}
+            <div className="logo-upload-actions">
+              <label className="btn btn-ghost btn-small logo-upload-btn">
+                {quote.businessLogo ? "Change logo" : "Upload logo"}
+                <input
+                  id="business-logo"
+                  type="file"
+                  accept="image/*"
+                  aria-labelledby="business-logo-label"
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) onLogoChange?.(file);
+                  }}
+                />
+              </label>
+              {quote.businessLogo ? (
+                <button
+                  type="button"
+                  className="btn btn-danger btn-small"
+                  onClick={onLogoRemove}
+                >
+                  Remove
+                </button>
+              ) : null}
+              <p className="logo-hint">
+                {quote.businessLogo
+                  ? "Shown beside your company name on the quote and PDF."
+                  : "No logo yet — an initials badge is shown. Upload your logo and it appears on the quote and PDF."}
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <h3 className="section-heading">Client &amp; project</h3>
+      <h3 className="section-heading">2 · Client &amp; project</h3>
       <div className="field-grid">
         <div className="field">
           <label htmlFor="client-name">Client name *</label>
@@ -195,7 +247,7 @@ export default function QuoteEditor({
       </div>
 
       <div className="items-head">
-        <h3>Services</h3>
+        <h3>3 · Services &amp; prices</h3>
         <button type="button" className="btn btn-ghost btn-small" onClick={onAddItem}>
           + Add service
         </button>

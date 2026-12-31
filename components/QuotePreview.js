@@ -1,4 +1,5 @@
 import {
+  businessInitials,
   formatDate,
   formatMoney,
   lineAmount,
@@ -29,12 +30,26 @@ export default function QuotePreview({
 
         <header className="doc-header">
           <div className="doc-business">
-            <p className="doc-business-name">
-              {quote.businessName?.trim() || "Your business"}
-            </p>
-            {businessContact ? (
-              <p className="doc-business-contact">{businessContact}</p>
-            ) : null}
+            {quote.businessLogo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                className="doc-logo"
+                src={quote.businessLogo}
+                alt={`${quote.businessName?.trim() || "Company"} logo`}
+              />
+            ) : (
+              <span className="doc-monogram" aria-hidden="true">
+                {businessInitials(quote.businessName)}
+              </span>
+            )}
+            <div className="doc-business-text">
+              <p className="doc-business-name">
+                {quote.businessName?.trim() || "Your business"}
+              </p>
+              {businessContact ? (
+                <p className="doc-business-contact">{businessContact}</p>
+              ) : null}
+            </div>
           </div>
           <div className="doc-title-block">
             <p className="doc-title">QUOTE</p>
@@ -88,7 +103,7 @@ export default function QuotePreview({
             {items.length === 0 ? (
               <tr>
                 <td colSpan={4} className="preview-empty">
-                  Add a service on the left and it will appear here.
+                  Your services will appear here — add your first one in step 3 and watch this quote come to life.
                 </td>
               </tr>
             ) : (

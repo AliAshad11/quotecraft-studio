@@ -7,9 +7,12 @@ import QuotePreview from "@/components/QuotePreview";
 import SavedQuotes from "@/components/SavedQuotes";
 import {
   buildQuoteSummary,
+  dataUrlBytes,
   formatMoney,
+  MAX_LOGO_DATA_BYTES,
   nextQuoteNumber,
   quoteTotals,
+  validateLogoFile,
   validateQuote,
 } from "@/lib/calculations";
 import {
@@ -49,6 +52,7 @@ function normalizeQuote(saved, index = 0) {
     businessName: "",
     businessEmail: "",
     businessPhone: "",
+    businessLogo: "",
     issueDate: "",
     advancePercent: 0,
     ...saved,
@@ -229,6 +233,7 @@ export default function HomePage() {
           businessName: nextQuote.businessName ?? "",
           businessEmail: nextQuote.businessEmail ?? "",
           businessPhone: nextQuote.businessPhone ?? "",
+          businessLogo: nextQuote.businessLogo ?? "",
         }),
       );
     } catch {
@@ -247,6 +252,62 @@ export default function HomePage() {
       if (field.startsWith("business")) rememberBusiness(next);
       return next;
     });
+  }
+
+  /**
+   * Read an uploaded company logo, downscaling it on a canvas so the
+   * stored data URL stays small enough for localStorage (max 512px,
+   * then smaller/lower-quality passes until under the byte budget).
+   */
+  async function handleLogoChange(file) {
+    const error = validateLogoFile(file);
+    if (error) {
+      showToast("error", error);
+      return;
+    }
+    try {
+      let dataUrl;
+      if (file.type === "image/svg+xml" && file.size <= MAX_LOGO_DATA_BYTES) {
+        dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      } else {
+        const bitmap = await createImageBitmap(file);
+        dataUrl = "";
+        for (const maxSide of [512, 384, 256]) {
+          const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+          canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+          canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          dataUrl = canvas.toDataURL("image/png");
+          if (dataUrlBytes(dataUrl) > MAX_LOGO_DATA_BYTES) {
+            dataUrl = canvas.toDataURL("image/webp", 0.85);
+          }
+          if (dataUrlBytes(dataUrl) <= MAX_LOGO_DATA_BYTES) break;
+        }
+        bitmap.close?.();
+      }
+      if (!dataUrl || dataUrlBytes(dataUrl) > MAX_LOGO_DATA_BYTES) {
+        showToast(
+          "error",
+          "That logo is still too large after resizing — please choose a simpler or smaller image (under 500 KB).",
+        );
+        return;
+      }
+      handleFieldChange("businessLogo", dataUrl);
+      showToast("success", "Company logo added — it now appears on your quote and PDF.");
+    } catch {
+      showToast("error", "That logo image could not be read. Try a PNG or JPG file.");
+    }
+  }
+
+  function handleLogoRemove() {
+    handleFieldChange("businessLogo", "");
+    showToast("success", "Logo removed — your initials badge is shown instead.");
   }
 
   function handleItemChange(itemId, field, value) {
@@ -321,6 +382,7 @@ export default function HomePage() {
       businessName: quote.businessName,
       businessEmail: quote.businessEmail,
       businessPhone: quote.businessPhone,
+      businessLogo: quote.businessLogo,
     };
     const blank = createBlankQuote(
       makeId("quote"),
@@ -417,7 +479,7 @@ export default function HomePage() {
           <div>
             <h1>QuoteCraft Studio</h1>
             <p className="tagline">
-              Freelance quotes &amp; proposals — built, saved and sent in minutes.
+              Make a beautiful, professional quote in minutes — free, no sign-up.
             </p>
           </div>
         </div>
@@ -452,6 +514,8 @@ export default function HomePage() {
           onRemoveItem={handleRemoveItem}
           onNewQuote={handleNewQuote}
           onBlurField={handleBlurField}
+          onLogoChange={handleLogoChange}
+          onLogoRemove={handleLogoRemove}
         />
         <QuotePreview
           quote={quote}
