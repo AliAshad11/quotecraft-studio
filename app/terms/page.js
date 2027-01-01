@@ -1,8 +1,11 @@
-export const metadata = {
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
   title: "Terms of Service",
-  description: "QuoteCraft Studio terms of service: free builder, Pro subscription, acceptable use and liability.",
-  alternates: { canonical: "/terms" },
-};
+  description:
+    "QuoteCraft Studio terms of service: free builder, Pro subscription, acceptable use and liability.",
+  path: "/terms",
+});
 
 export default function Page() {
   return (

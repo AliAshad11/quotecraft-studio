@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
 import { useAuth } from "@/components/AuthProvider";
+import { GUIDES, guidePath } from "@/lib/guides";
 
 export default function Footer() {
   const { user } = useAuth();
@@ -22,6 +23,13 @@ export default function Footer() {
           <Link href="/pricing">Pricing</Link>
           {user ? <Link href="/dashboard">Dashboard</Link> : <Link href="/signup">Sign up free</Link>}
           <Link href="/about">About</Link>
+        </nav>
+        <nav className="footer-col" aria-label="Guides">
+          <p className="footer-heading">Guides</p>
+          <Link href="/guides">All guides</Link>
+          {GUIDES.map((guide) => (
+            <Link key={guide.slug} href={guidePath(guide)}>{guide.title}</Link>
+          ))}
         </nav>
         <nav className="footer-col" aria-label="Support and legal">
           <p className="footer-heading">Support &amp; legal</p>

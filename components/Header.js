@@ -24,6 +24,7 @@ export default function Header() {
         <nav id="main-nav" className={`site-nav${open ? " nav-open" : ""}`} aria-label="Main navigation">
           <Link href="/#create-quote" onClick={close}>Create quote</Link>
           <Link href="/pricing" onClick={close}>Pricing</Link>
+          <Link href="/guides" onClick={close}>Guides</Link>
           <Link href="/about" onClick={close}>About</Link>
           <Link href="/contact" onClick={close}>Contact</Link>
           {isMirror ? (

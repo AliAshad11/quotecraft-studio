@@ -3,8 +3,7 @@ import AuthProvider from "@/components/AuthProvider";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
-
-const SITE_URL = "https://quotecraft-studio.vercel.app";
+import { SITE_URL, OG_IMAGE } from "@/lib/seo";
 const TITLE = "QuoteCraft Studio — Free Freelance Quote & Proposal Builder";
 const DESCRIPTION =
   "QuoteCraft Studio helps freelancers and small agencies create a professional price quote in minutes — add services, tax and advance payment, then download a clean PDF to send the client. Free to start.";
@@ -33,9 +32,6 @@ export const metadata = {
   publisher: "Ali Ashhad",
   applicationName: "QuoteCraft Studio",
   category: "Business",
-  alternates: {
-    canonical: "/",
-  },
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -43,20 +39,13 @@ export const metadata = {
     description: DESCRIPTION,
     siteName: "QuoteCraft Studio",
     locale: "en_US",
-    images: [
-      {
-        url: "/og-image.svg",
-        width: 1200,
-        height: 630,
-        alt: "QuoteCraft Studio — free freelance quote and proposal builder",
-      },
-    ],
+    images: [OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/og-image.svg"],
+    images: [OG_IMAGE.url],
   },
   robots: {
     index: true,
@@ -79,32 +68,69 @@ export const viewport = {
 
 const jsonLd = {
   "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: "QuoteCraft Studio",
-  url: SITE_URL,
-  description: DESCRIPTION,
-  applicationCategory: "BusinessApplication",
-  operatingSystem: "Any (web browser)",
-  browserRequirements: "Requires JavaScript",
-  inLanguage: "en",
-  isAccessibleForFree: true,
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-  author: {
-    "@type": "Person",
-    name: "Ali Ashhad",
-    url: "https://github.com/AliAshad11",
-  },
-  featureList: [
-    "Live quote totals with discount and tax",
-    "Advance payment and balance split",
-    "Saved quotes with search, status filter and sorting",
-    "Eight currencies",
-    "Copy-ready plain-text quote summary",
-    "Client-ready print and PDF quote document",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "QuoteCraft Studio",
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.svg`,
+      founder: {
+        "@type": "Person",
+        name: "Ali Ashhad",
+        url: "https://github.com/AliAshad11",
+      },
+      sameAs: ["https://github.com/AliAshad11/quotecraft-studio"],
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "QuoteCraft Studio",
+      url: SITE_URL,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software`,
+      name: "QuoteCraft Studio",
+      url: SITE_URL,
+      description: DESCRIPTION,
+      applicationCategory: "BusinessApplication",
+      operatingSystem: "Any (web browser)",
+      browserRequirements: "Requires JavaScript",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      offers: [
+        {
+          "@type": "Offer",
+          name: "Free",
+          price: "0",
+          priceCurrency: "USD",
+        },
+        {
+          "@type": "Offer",
+          name: "Pro",
+          price: "5",
+          priceCurrency: "USD",
+          description:
+            "Pro cloud sync, billed monthly. Online checkout is being set up.",
+        },
+      ],
+      author: {
+        "@type": "Person",
+        name: "Ali Ashhad",
+        url: "https://github.com/AliAshad11",
+      },
+      featureList: [
+        "Live quote totals with discount and tax",
+        "Advance payment and balance split",
+        "Saved quotes with search, status filter and sorting",
+        "Eight currencies",
+        "Copy-ready plain-text quote summary",
+        "Client-ready print and PDF quote document",
+      ],
+    },
   ],
 };
 
@@ -117,9 +143,14 @@ export default function RootLayout({ children }) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <AuthProvider>
+          <a className="skip-link no-print" href="#main-content">
+            Skip to main content
+          </a>
           <ScrollToTop />
           <Header />
-          {children}
+          <main id="main-content" tabIndex={-1}>
+            {children}
+          </main>
           <Footer />
         </AuthProvider>
       </body>

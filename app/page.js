@@ -1,13 +1,16 @@
 import Link from "next/link";
 import QuoteBuilder from "@/components/QuoteBuilder";
 import { PLANS } from "@/lib/plans";
+import { GUIDES, guidePath } from "@/lib/guides";
+import { pageMetadata, faqJsonLd } from "@/lib/seo";
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: "QuoteCraft Studio — Professional Price Quotes for Freelancers",
   description:
     "QuoteCraft Studio helps freelancers and small agencies create a professional price quote in minutes — add services, tax and advance payment, then download a clean PDF to send the client. Free to start.",
-  alternates: { canonical: "/" },
-};
+  path: "/",
+  absoluteTitle: true,
+});
 
 const FAQS = [
   ["Do I need an account to make a quote?", "No. The builder is free without sign-up and your quotes save in your browser. An account with Pro adds cloud sync so quotes follow you to any device."],
@@ -21,6 +24,10 @@ const FAQS = [
 export default function HomePage() {
   return (
     <div className="shell" id="top">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd(FAQS)) }}
+      />
       <section className="hero">
         <p className="eyebrow">For freelancers &amp; small agencies</p>
         <h1>Send a professional price quote in minutes — not a messy message.</h1>
@@ -52,7 +59,7 @@ export default function HomePage() {
           <li><strong>Set tax and advance.</strong> She adds 0% tax and a 40% advance. QuoteCraft shows the total Rs 97,000, advance due now Rs 38,800, balance on launch Rs 58,200.</li>
           <li><strong>Download and send.</strong> One click makes a clean PDF with her logo, quote number and payment terms. She sends it on WhatsApp; the client approves and pays the advance.</li>
         </ol>
-        <p>Try it below — the builder is already filled with a clearly labelled sample quote (in PKR, like the example) that you can edit or delete.</p>
+        <p>New to quoting? Start with our guide on <Link href="/guides/how-to-write-a-freelance-price-quote">how to write a freelance price quote</Link>, then try it below — the builder is already filled with a clearly labelled sample quote (in PKR, like the example) that you can edit or delete.</p>
       </section>
 
       <QuoteBuilder />
@@ -84,6 +91,22 @@ export default function HomePage() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="marketing" aria-labelledby="guides-heading">
+        <h2 id="guides-heading">Guides for freelancers</h2>
+        <div className="card-grid">
+          {GUIDES.map((guide) => (
+            <article key={guide.slug} className="info-card">
+              <h3>
+                <Link href={guidePath(guide)}>{guide.title}</Link>
+              </h3>
+              <p>{guide.description}</p>
+              <p className="guide-meta">{guide.readingTime}</p>
+            </article>
+          ))}
+        </div>
+        <p><Link href="/guides">Browse all guides</Link></p>
       </section>
 
       <section className="marketing" aria-labelledby="faq-heading">

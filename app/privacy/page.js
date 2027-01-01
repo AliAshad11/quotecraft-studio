@@ -1,8 +1,12 @@
-export const metadata = {
+import Link from "next/link";
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
   title: "Privacy Policy",
-  description: "QuoteCraft Studio privacy policy: what data we store, why, and your choices. Free quotes stay in your browser; Pro quotes sync to your account.",
-  alternates: { canonical: "/privacy" },
-};
+  description:
+    "QuoteCraft Studio privacy policy: what data we store, why, and your choices. Free quotes stay in your browser; Pro quotes sync to your account.",
+  path: "/privacy",
+});
 
 export default function Page() {
   return (
@@ -21,7 +25,7 @@ export default function Page() {
         <h2>Contact messages</h2>
         <p>Messages sent through the contact form are stored so we can reply, and emailed to the site owner.</p>
         <h2>Your choices</h2>
-        <p>You can delete synced quotes from your dashboard at any time. To delete your account and its data, contact us via the <a href="/contact">contact page</a> and we will remove it.</p>
+        <p>You can delete synced quotes from your dashboard at any time. To delete your account and its data, contact us via the <Link href="/contact">contact page</Link> and we will remove it.</p>
         <h2>Cookies</h2>
         <p>We use one essential cookie to keep you logged in. No advertising or cross-site tracking cookies.</p>
       </article>

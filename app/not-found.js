@@ -1,5 +1,9 @@
 import Link from "next/link";
-export const metadata = { title: "Page not found", description: "This QuoteCraft Studio page does not exist." };
+export const metadata = {
+  title: "Page not found",
+  description: "This QuoteCraft Studio page does not exist.",
+  robots: { index: false, follow: false },
+};
 export default function NotFound() {
   return (
     <div className="shell narrow">

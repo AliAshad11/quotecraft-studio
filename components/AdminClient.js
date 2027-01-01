@@ -15,10 +15,10 @@ export default function AdminClient() {
   useEffect(() => { if (user?.platformAdmin) load(); }, [user, load]);
 
   if (isMirror) return <div className="panel"><h1>Admin lives on the main site</h1></div>;
-  if (user === undefined) return <div className="panel" aria-busy="true"><p>Loading…</p></div>;
+  if (user === undefined) return <div className="panel" aria-busy="true"><h1>Admin panel</h1><p>Loading…</p></div>;
   if (!user) return <div className="panel"><h1>Log in first</h1><p><Link href="/login">Log in</Link></p></div>;
   if (!user.platformAdmin) return <div className="panel"><h1>Platform admin only</h1><p>This panel is for the QuoteCraft owner account.</p></div>;
-  if (!data) return <div className="panel" aria-busy="true"><p>{message || "Loading admin data…"}</p></div>;
+  if (!data) return <div className="panel" aria-busy="true"><h1>Admin panel</h1><p>{message || "Loading admin data…"}</p></div>;
 
   async function toggleRead(msg) {
     await fetch(`/api/admin/messages/${msg.id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ read: !msg.read }) });

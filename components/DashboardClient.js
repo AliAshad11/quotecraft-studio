@@ -18,7 +18,7 @@ export default function DashboardClient() {
   useEffect(() => { if (user?.pro) load(); }, [user, load]);
 
   if (isMirror) return <div className="panel"><h1>Dashboard lives on the main site</h1><p>Open <a href="https://quotecraft-studio.vercel.app/dashboard">quotecraft-studio.vercel.app/dashboard</a>.</p></div>;
-  if (user === undefined) return <div className="panel skeleton" aria-busy="true"><p>Loading your dashboard…</p></div>;
+  if (user === undefined) return <div className="panel skeleton" aria-busy="true"><h1>Dashboard</h1><p>Loading your dashboard…</p></div>;
   if (!user) return <div className="panel"><h1>Log in to see your dashboard</h1><p><Link href="/login">Log in</Link> or <Link href="/signup">sign up free</Link>.</p></div>;
 
   async function remove(row) {

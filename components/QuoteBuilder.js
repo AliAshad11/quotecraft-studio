@@ -505,7 +505,7 @@ export default function QuoteBuilder() {
         </div>
       </section>
 
-      <main className="layout">
+      <div className="layout">
         <QuoteEditor
           quote={quote}
           errors={visibleErrors}
@@ -525,7 +525,7 @@ export default function QuoteBuilder() {
           onCopy={handleCopy}
           onPrint={handlePrint}
         />
-      </main>
+      </div>
 
       <SavedQuotes
         quotes={visibleQuotes}

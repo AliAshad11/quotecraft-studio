@@ -34,6 +34,8 @@ export default function QuotePreview({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 className="doc-logo"
+                width={168}
+                height={56}
                 src={quote.businessLogo}
                 alt={`${quote.businessName?.trim() || "Company"} logo`}
               />

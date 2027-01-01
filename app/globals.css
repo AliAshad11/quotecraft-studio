@@ -1860,3 +1860,85 @@ a.btn, a.btn:hover, a.btn:focus-visible { text-decoration: none; }
 @media print {
   .site-header, .site-footer, .hero, .marketing { display: none !important; }
 }
+
+/* --- Skip link, breadcrumbs, guides (SEO/a11y pass) --- */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 12px 18px;
+  border-radius: 0 0 12px 12px;
+  background: #6d28d9;
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+.skip-link:focus-visible {
+  top: 0;
+  outline: 3px solid rgba(109, 40, 217, 0.55);
+  outline-offset: 2px;
+}
+main:focus {
+  outline: none;
+}
+.breadcrumbs {
+  padding-top: 8px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.breadcrumbs li + li::before {
+  content: "›";
+  margin-right: 8px;
+  color: var(--muted);
+}
+.breadcrumbs a {
+  color: var(--accent-soft);
+  font-weight: 600;
+}
+.guide-meta {
+  color: #5b5178;
+  font-size: 14px;
+  font-weight: 600;
+}
+.guide-cta {
+  margin-top: 36px;
+  padding: 24px;
+  border: 1px solid #e7dfcf;
+  border-radius: 16px;
+  background: #fffdf8;
+}
+.guide-cta h2 {
+  margin-top: 0;
+}
+.guide-quote {
+  margin: 16px 0;
+  padding: 4px 20px;
+  border-left: 4px solid #6d28d9;
+  background: #f3efff;
+  border-radius: 0 12px 12px 0;
+  color: #3f3963;
+}
+/* Footer now has five columns (brand + Product/Guides/Support/Open source). */
+.site-footer-inner {
+  grid-template-columns: minmax(240px, 1.6fr) repeat(4, minmax(140px, 1fr));
+}
+@media (max-width: 900px) {
+  .site-footer-inner {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media print {
+  .skip-link, .breadcrumbs, .guide-cta {
+    display: none !important;
+  }
+}

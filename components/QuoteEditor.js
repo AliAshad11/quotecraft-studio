@@ -91,6 +91,8 @@ export default function QuoteEditor({
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 className="logo-thumb"
+                width={160}
+                height={56}
                 src={quote.businessLogo}
                 alt="Your company logo"
               />

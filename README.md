@@ -42,8 +42,11 @@ advance-payment split, terms — instead of a price in a chat message.
   never claimed sent.
 - **Admin panel** — platform owner sees users, subscriptions, payment
   events, contact messages and the email log.
-- **SEO** — unique titles/descriptions per page, Open Graph, sitemap,
-  robots, JSON-LD, canonical to the Vercel domain.
+- **SEO** — unique titles/descriptions/canonical/Open Graph/Twitter per
+  page (via `lib/seo.js`), sitemap + robots, Organization/WebSite/
+  SoftwareApplication/FAQ/Article JSON-LD, canonical to the Vercel domain,
+  auth/dashboard/admin `noindex`, and freelancer guides under `/guides`
+  (registered in `lib/guides.js`).
 
 ## Architecture
 
