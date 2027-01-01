@@ -15,13 +15,13 @@ export default function PricingClient() {
       const res = await fetch("/api/billing/checkout", { method: "POST" });
       const data = await res.json();
       if (!res.ok) { setMessage(data.error || "Checkout could not start."); return; }
-      if (data.checkoutUrl) { window.location.href = data.checkoutUrl; return; }
       if (data.transactionId && (data.clientToken || paddleClientToken)) {
         await loadPaddle(data.clientToken || paddleClientToken, data.paddleEnv || paddleEnv);
         window.Paddle.Checkout.open({ transactionId: data.transactionId });
         setMessage("Paddle checkout opened. Pro unlocks automatically after payment is confirmed.");
         return;
       }
+      if (data.checkoutUrl) { window.location.href = data.checkoutUrl; return; }
       setMessage("Checkout started but no payment page was returned. Please contact support.");
     } catch { setMessage("Network error — please try again."); }
     finally { setBusy(false); }
