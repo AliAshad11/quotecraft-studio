@@ -25,7 +25,7 @@ export default function SavedQuotes({
       <div className="panel-head saved-head">
         <div>
           <h2 id="saved-heading">Saved quotes</h2>
-          <p>Stored only in this browser, on this device.</p>
+          <p>Stored only in this browser, on this device. Quotes marked <strong>Sample</strong> are examples we added so you can explore — they are not your data; delete them anytime.</p>
         </div>
         <div className="saved-controls">
           <div className="field search-field">
@@ -100,6 +100,7 @@ export default function SavedQuotes({
                     <span className={statusClass(saved.status)}>
                       {saved.status ?? "Draft"}
                     </span>
+                    {saved.isSample || String(saved.id).startsWith("sample-") ? <span className="sample-badge">Sample</span> : null}
                     {isActive ? <span className="active-badge">Editing</span> : null}
                   </h3>
                   <p className="saved-project">

@@ -422,6 +422,7 @@ export default function QuoteBuilder() {
     copy.id = makeId("quote");
     copy.quoteNumber = nextQuoteNumber(savedQuotes);
     copy.status = "Draft";
+    delete copy.isSample;
     copy.issueDate = datePlusDays(0);
     copy.projectTitle = copy.projectTitle
       ? `${copy.projectTitle} (copy)`
@@ -484,6 +485,7 @@ export default function QuoteBuilder() {
 
       <div className="shell" id="top">
 
+        {savedQuotes.some((q) => q.isSample || String(q.id).startsWith("sample-")) ? (<p className="sample-note">The figures below include clearly labelled sample quotes — delete the samples to see only your own numbers.</p>) : null}
         <section className="stats-grid" aria-label="Quote statistics">
         <div className="stat-card">
           <span className="stat-value">{stats.count}</span>

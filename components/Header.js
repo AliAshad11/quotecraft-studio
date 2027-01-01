@@ -28,8 +28,6 @@ export default function Header() {
           <Link href="/contact" onClick={close}>Contact</Link>
           {isMirror ? (
             <a href="https://quotecraft-studio.vercel.app/login">Log in on main site</a>
-          ) : user === undefined ? (
-            <span className="nav-placeholder" aria-hidden="true" />
           ) : user ? (
             <>
               <Link href="/dashboard" onClick={close}>Dashboard</Link>

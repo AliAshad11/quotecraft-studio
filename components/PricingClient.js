@@ -71,11 +71,10 @@ export default function PricingClient() {
         <p className="form-note">Online payment is being set up — Pro checkout will open here soon. The free builder works fully meanwhile.</p>
       ) : null}
       <p className="form-note">
-        Payments are processed by Paddle, our merchant of record, on their
-        secure hosted checkout. We never see or store your card details.
-        Subscriptions renew automatically each month until you cancel;
-        cancelling keeps Pro until the end of the paid period. See our{" "}
-        <Link href="/refund-policy">Refund Policy</Link>.
+        {billingConfigured
+          ? "Payments are processed by Paddle, our merchant of record, on their secure hosted checkout. We never see or store your card details. Subscriptions renew automatically each month until you cancel; cancelling keeps Pro until the end of the paid period."
+          : "When Pro checkout opens, payments will be processed by Paddle, our merchant of record, on their secure hosted checkout — we will never see or store your card details. Subscriptions will renew automatically each month until you cancel."}{" "}
+        See our <Link href="/refund-policy">Refund Policy</Link>.
       </p>
     </>
   );

@@ -2,7 +2,7 @@ import PricingClient from "@/components/PricingClient";
 
 export const metadata = {
   title: "Pricing",
-  description: "QuoteCraft Studio pricing: free quote builder forever, Pro cloud sync for $5/month via secure Paddle checkout. Cancel anytime.",
+  description: "QuoteCraft Studio pricing: free quote builder forever, Pro cloud sync for $5 USD/month. Online checkout is being set up. Cancel anytime.",
   alternates: { canonical: "/pricing" },
 };
 

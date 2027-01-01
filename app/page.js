@@ -14,7 +14,7 @@ const FAQS = [
   ["How do I send the quote to my client?", "Click Print / PDF to download a clean A4 document, or Copy summary for a plain-text version you can paste into WhatsApp or email."],
   ["Can I ask for an advance payment?", "Yes. Set an advance percentage and the quote shows the advance due now and the balance on completion — for example 40% to start, 60% on delivery."],
   ["Which currencies are supported?", "USD, PKR, EUR, GBP, AED, SAR, INR and BDT, with correct symbols and formatting."],
-  ["How does Pro billing work?", "Pro is a monthly subscription paid through Paddle's secure hosted checkout — we never see your card details. It renews automatically and you can cancel anytime; access continues until the end of the paid period."],
+  ["How does Pro billing work?", "Pro is $5 USD per month. Online checkout is being set up; when it opens, payment will go through Paddle's secure hosted checkout — we never see your card details. It will renew automatically and you can cancel anytime."],
   ["Is my data private?", "Free quotes never leave your browser. Pro quotes are stored in your account so you can open them anywhere. See the Privacy Policy for details."],
 ];
 
@@ -52,7 +52,7 @@ export default function HomePage() {
           <li><strong>Set tax and advance.</strong> She adds 0% tax and a 40% advance. QuoteCraft shows the total Rs 97,000, advance due now Rs 38,800, balance on launch Rs 58,200.</li>
           <li><strong>Download and send.</strong> One click makes a clean PDF with her logo, quote number and payment terms. She sends it on WhatsApp; the client approves and pays the advance.</li>
         </ol>
-        <p>Try it below — the builder is already filled with a sample quote you can edit.</p>
+        <p>Try it below — the builder is already filled with a clearly labelled sample quote (in PKR, like the example) that you can edit or delete.</p>
       </section>
 
       <QuoteBuilder />

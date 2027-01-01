@@ -38,7 +38,7 @@ export default function Footer() {
         </nav>
       </div>
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} QuoteCraft Studio · Open source under the MIT License</p>
+        <p>©{" "}{new Date().getFullYear()}{" "}QuoteCraft Studio · Open source under the MIT License</p>
         <p>Built by <a href="https://github.com/AliAshad11" target="_blank" rel="noreferrer">Ali Ashhad</a></p>
       </div>
     </footer>
