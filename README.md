@@ -105,3 +105,7 @@ Contributions welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 MIT — see [LICENSE](LICENSE). Built by
 [Ali Ashhad](https://github.com/AliAshad11).
+
+## ⭐ Star & contribute
+
+If this project helped you, please **star the repo** — it helps other people discover it. Want to improve it? Pick a [`good first issue`](https://github.com/AliAshad11/quotecraft-studio/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), read [CONTRIBUTING.md](CONTRIBUTING.md), and open a pull request. Every genuine contribution is reviewed and credited.

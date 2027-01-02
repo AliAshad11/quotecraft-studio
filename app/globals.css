@@ -1942,3 +1942,11 @@ main:focus {
     display: none !important;
   }
 }
+
+/* Responsive hardening (2027-01-02) */
+img,svg,video{max-width:100%}
+input,select,textarea{min-width:0}
+.table-wrap{max-width:100%;-webkit-overflow-scrolling:touch}
+@media(max-width:480px){
+  button,a.btn,.btn{min-height:48px}
+}
