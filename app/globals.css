@@ -1950,3 +1950,11 @@ input,select,textarea{min-width:0}
 @media(max-width:480px){
   button,a.btn,.btn{min-height:48px}
 }
+
+/* Dashboard mobile hardening (2027-01-02) */
+.row-actions .btn{min-height:48px}
+@media(max-width:480px){
+  .data-table{min-width:520px}
+  .table-wrap{margin-inline:-4px}
+  .shell{padding-inline:12px}
+}
